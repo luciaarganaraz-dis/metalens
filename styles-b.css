@@ -106,13 +106,19 @@ section, header, footer { position: relative; width: calc(1440 * var(--u)); marg
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
 }
-.product__stage { background: var(--sky); overflow: hidden; position: relative; }
+.product__stage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: var(--sky);
+  overflow: hidden;
+  position: relative;
+}
 .product__loop {
   display: block;
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
+  min-width: 0;
+  min-height: 0;
   padding: 0;
   border: 0;
   background: transparent;
@@ -120,9 +126,30 @@ section, header, footer { position: relative; width: calc(1440 * var(--u)); marg
 }
 .product__loop:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
 .product__video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.product__cases {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-top: 1px solid rgb(41 13 13 / .15);
+}
+.product__cases[hidden] { display: none; }
+.product__case {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 14px/1 var(--sans);
+  cursor: pointer;
+}
+.product__case[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.product__case[aria-pressed="false"]:hover { background: rgb(41 13 13 / .07); }
+.product__case:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .product__tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: min(calc(113 * var(--u)), 12.5dvh); }
 
-@media (max-aspect-ratio: 4 / 3) {
+@media (max-aspect-ratio: 4 / 3), (min-aspect-ratio: 2 / 1) {
   .product__video { object-fit: contain; object-position: center; }
 }
 
@@ -193,12 +220,16 @@ section, header, footer { position: relative; width: calc(1440 * var(--u)); marg
 .feat--icon { --icon-u: var(--u); }
 .feat--icon .feat__head { min-height: calc(36.4893 * var(--icon-u)); align-items: center; padding-right: calc(64 * var(--icon-u)); }
 .feat__icon { position: absolute; top: calc(25 * var(--u)); right: calc(32 * var(--u)); pointer-events: none; background-position: center; background-size: contain; background-repeat: no-repeat; }
-.feat__icon--assistant { width: calc(32.4008 * var(--icon-u)); height: calc(36.0001 * var(--icon-u)); background-image: url("assets/feature-assistant.svg"); }
-.feat__icon--simulate { width: calc(36.1412 * var(--icon-u)); height: calc(36 * var(--icon-u)); background-image: url("assets/feature-simulate.svg"); }
-.feat__icon--collections { width: calc(36.8571 * var(--icon-u)); height: calc(36 * var(--icon-u)); background-image: url("assets/feature-collections.svg"); }
-.feat__icon--forms { width: calc(31.6162 * var(--icon-u)); height: calc(36.1133 * var(--icon-u)); background-image: url("assets/feature-forms.svg"); }
-.feat__icon--analytics { width: calc(40.5053 * var(--icon-u)); height: calc(36.05 * var(--icon-u)); background-image: url("assets/feature-analytics.svg"); }
-.feat__icon--profiles { width: calc(45.667 * var(--icon-u)); height: calc(36.4893 * var(--icon-u)); background-image: url("assets/feature-profiles.svg"); transform: scale(.9); transform-origin: right center; }
+.feat__icon--assistant { width: calc(32.4008 * var(--icon-u)); height: calc(36.0001 * var(--icon-u)); background-image: url("assets/feature-assistant.svg?v=2"); }
+.feat__icon--simulate { width: calc(36.1412 * var(--icon-u)); height: calc(36 * var(--icon-u)); background-image: url("assets/feature-simulate.svg?v=2"); }
+.feat__icon--collections { width: calc(36.8571 * var(--icon-u)); height: calc(36 * var(--icon-u)); background-image: url("assets/feature-collections.svg?v=2"); }
+/* Forms: los tres campos del frame 853:23, con sus medidas y trazo originales. */
+.feat--forms .feat__head { min-height: 0; padding-right: 0; }
+.feat__icon--forms { position: static; display: flex; flex: none; flex-direction: column; gap: calc(3 * var(--icon-u)); width: calc(37 * var(--icon-u)); height: calc(27 * var(--icon-u)); margin-left: auto; }
+.feat__icon--forms > span { flex: none; width: 100%; height: calc(7 * var(--icon-u)); border: calc(1.2 * var(--icon-u)) solid #3f6fdb; border-radius: calc(1 * var(--icon-u)); }
+.feat__icon--forms > span:last-child { width: calc(20 * var(--icon-u)); }
+.feat__icon--analytics { width: calc(40.5053 * var(--icon-u)); height: calc(36.05 * var(--icon-u)); background-image: url("assets/feature-analytics.svg?v=2"); }
+.feat__icon--profiles { width: calc(45.667 * var(--icon-u)); height: calc(36.4893 * var(--icon-u)); background-image: url("assets/feature-profiles.svg?v=2"); transform: scale(.9); transform-origin: right center; }
 .feat__body { max-width: calc(360 * var(--u)); font: 400 calc(22 * var(--u))/1.1 var(--sans); color: var(--text); transition: color .5s; }
 
 /* ───────────── B2 · Polymorphic · tres vistas de Figma 890:3388 ───────────── */

@@ -301,6 +301,30 @@
   });
   const words = $$('.w', intro);
 
+  /* Person statement: a black layer fades in over each blue word as we scroll.
+     Keep real text in the flow so wrapping and selection stay natural. */
+  const personStatement = $('.person__statement');
+  const personMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const personInk = [];
+  let personProgress = -1;
+  if (personStatement) {
+    const fragment = document.createDocumentFragment();
+    personStatement.textContent.trim().split(/\s+/).forEach((text, i) => {
+      if (i) fragment.append(' ');
+      const word = document.createElement('span');
+      word.className = 'person__word';
+      word.textContent = text;
+      const ink = document.createElement('span');
+      ink.className = 'person__word-ink';
+      ink.dataset.word = text;
+      ink.setAttribute('aria-hidden', 'true');
+      word.append(ink);
+      fragment.append(word);
+      personInk.push(ink);
+    });
+    personStatement.replaceChildren(fragment);
+  }
+
   /* ── 3. Fades genéricos ── */
   $$('.tag, .migration__lead, .person__copy, .label-mako, .label-supreme, .form, .cols, .demo__note, .demo__logo-mask, .feat, .live__panel')
     .forEach(el => el.setAttribute('data-reveal', ''));
@@ -323,12 +347,36 @@
   });
 
   /* ── 4. Animaciones ligadas al scroll ── */
+  const saasLayout = document.body.classList.contains('site--saas');
   const steps  = $('.steps');
   const pin    = $('.steps__pin');
   const cards  = $$('.step');
 
+  // Keep the feature index in sync with the section being read.
+  const featureLinks = $$('.features__nav a[href^="#"]')
+    .map(link => ({ link, row: document.getElementById(link.hash.slice(1)) }))
+    .filter(item => item.row);
+  let activeFeature = -1;
+  function updateFeatureNavigation(vh) {
+    if (!featureLinks.length) return;
+    const rects = featureLinks.map(({ row }) => row.getBoundingClientRect());
+    const readingLine = Math.min(vh * .3, 180);
+    let next = -1;
+    if (rects[0].top < vh && rects[rects.length - 1].bottom > 0) {
+      next = 0;
+      rects.forEach((rect, i) => { if (rect.top <= readingLine) next = i; });
+    }
+    if (next === activeFeature) return;
+    featureLinks.forEach(({ link }, i) => {
+      if (i === next) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    activeFeature = next;
+  }
+
   // si la ventana es baja, el bloque de cards se achica lo justo para entrar entero (solo desktop)
   function fitPin() {
+    if (steps.classList.contains('steps--static')) return;
     const desktop = document.documentElement.clientWidth >= 1024;
     pin.style.removeProperty('--fit');
     const fit = desktop ? Math.min(1, (innerHeight - 48) / pin.offsetHeight) : 1;
@@ -339,13 +387,28 @@
 
   function onScroll() {
     const vh = innerHeight;
+    updateFeatureNavigation(vh);
+
+    // Read the paragraph from left to right, in either scroll direction.
+    if (personStatement) {
+      const r = personStatement.getBoundingClientRect();
+      const progress = personMotion.matches ? 1 : clamp((vh * .82 - r.top) / (r.height + vh * .47));
+      if (progress !== personProgress) {
+        const overlap = 2.5;
+        const cursor = progress * (personInk.length + overlap - 1);
+        personInk.forEach((ink, i) => {
+          ink.style.opacity = clamp((cursor - i) / overlap).toFixed(3);
+        });
+        personProgress = progress;
+      }
+    }
 
     // intro: palabra por palabra
     {
       const r = intro.getBoundingClientRect();
       const p = clamp((vh * 0.8 - r.top) / (r.height + vh * 0.25));
       const n = words.length;
-      words.forEach((w, i) => w.style.opacity = reduce ? 1 : 0.18 + 0.82 * clamp(p * n * 1.15 - i));
+      words.forEach((w, i) => w.style.opacity = (reduce || saasLayout) ? 1 : 0.18 + 0.82 * clamp(p * n * 1.15 - i));
     }
 
     stepFromScroll();
@@ -371,10 +434,20 @@
   const demoStage = $('.product__stage');
   const demoLoop = $('.product__loop');
   const demoVideo = $('.product__video');
+  const audienceTab = $('#demo-audience');
+  const casePicker = $('.product__cases');
+  const caseOptions = $$('.product__case');
+  let selectedCase = caseOptions[0];
   const demoMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const demoMobile = matchMedia('(max-width: 767px), (max-width: 1023px) and (pointer: coarse)');
   let demoVisible = !('IntersectionObserver' in window);
-  let wantsPlayback = !demoMotion.matches;
+  const demoCover = $('.product__cover');
+  let showingCover = !!demoCover;
+  let wantsPlayback = !demoMotion.matches && !showingCover;
+  function dismissDemoCover() {
+    showingCover = false;
+    if (demoCover) demoCover.hidden = true;
+  }
   let demoResumeTime = null;
 
   function syncDemo() {
@@ -383,6 +456,7 @@
   }
 
   demoLoop.addEventListener('click', () => {
+    dismissDemoCover();
     wantsPlayback = demoVideo.paused;
     syncDemo();
   });
@@ -406,13 +480,17 @@
     }, { threshold: 0.45 }).observe(demoStage);
   }
   demoMotion.addEventListener('change', () => {
-    wantsPlayback = !demoMotion.matches;
+    wantsPlayback = !demoMotion.matches && !showingCover;
     syncDemo();
   });
 
   let current = -1;
-  function setDemoSource(tab, keepTime = false) {
-    const name = (demoMobile.matches && tab.dataset.demoMobile) || tab.dataset.demo;
+  function selectedDemo() {
+    const tab = ptabs[current];
+    return tab === audienceTab && selectedCase ? selectedCase : tab;
+  }
+  function setDemoSource(demo, keepTime = false) {
+    const name = (demoMobile.matches && demo.dataset.demoMobile) || demo.dataset.demo;
     const src = `assets/demos/${name}.mp4?v=7`;
     if (demoVideo.getAttribute('src') === src) return false;
 
@@ -423,16 +501,29 @@
     demoVideo.src = src;
     return true;
   }
+  function showSelectedDemo(resetPlayback = false) {
+    const demo = selectedDemo();
+    demoLoop.setAttribute('aria-label', `Play or pause. ${demo.dataset.description}`);
+    if (setDemoSource(demo) && resetPlayback) wantsPlayback = !demoMotion.matches && !showingCover;
+    syncDemo();
+  }
+  caseOptions.forEach(option => option.addEventListener('click', () => {
+    if (selectedCase === option) return;
+    selectedCase.setAttribute('aria-pressed', 'false');
+    selectedCase = option;
+    selectedCase.setAttribute('aria-pressed', 'true');
+    showSelectedDemo();
+  }));
   demoMobile.addEventListener('change', () => {
-    if (current >= 0 && setDemoSource(ptabs[current], true)) syncDemo();
+    if (current >= 0 && setDemoSource(selectedDemo(), true)) syncDemo();
   });
 
   function setStep(n) {
     if (n === current) return;
     current = n;
     ptabs.forEach((t, i) => {
-      const was = t.classList.contains('is-on'), on = i <= n;
-      t.classList.toggle('is-on', on);               // se van sumando: 01, 01+02, 01+02+03
+      const was = t.classList.contains('is-on'), on = saasLayout ? i === n : i <= n;
+      t.classList.toggle('is-on', on);               // SaaS: solo la pestaña activa; layout anterior: pasos acumulativos
       t.classList.remove('is-new');
       if (on && !was) { void t.offsetWidth; t.classList.add('is-new'); }   // el que recién se pinta: su texto sube
       t.setAttribute('aria-selected', i === n);
@@ -440,9 +531,8 @@
     });
     const tab = ptabs[n];
     demoStage.setAttribute('aria-labelledby', tab.id);
-    demoLoop.setAttribute('aria-label', `Play or pause. ${tab.dataset.description}`);
-    if (setDemoSource(tab)) wantsPlayback = !demoMotion.matches;
-    syncDemo();
+    if (casePicker) casePicker.hidden = tab !== audienceTab;
+    showSelectedDemo(true);
   }
   function productProgress() {
     const r = product.getBoundingClientRect();
@@ -452,13 +542,15 @@
   // Durante el desplazamiento hacia una pestaña, se mantiene la selección del clic.
   let lockProductStep = false;
   function stepFromScroll() {
-    if (lockProductStep) return;
+    if (saasLayout || lockProductStep) return;
     if (product.offsetHeight <= productPin.offsetHeight + 1) return;          // sin pista (menos movimiento): manda el clic
     const p = productProgress();
     setStep(p < 0.33 ? 0 : p < 0.66 ? 1 : 2);
   }
   ptabs.forEach((t, i) => t.addEventListener('click', () => {
+    dismissDemoCover();
     setStep(i);
+    if (saasLayout) { wantsPlayback = !demoMotion.matches; syncDemo(); return; }
     // lleva el scroll al tramo de ese step, así scroll y selección quedan sincronizados
     const r = product.getBoundingClientRect();
     const pinTop = parseFloat(getComputedStyle(productPin).top);
@@ -484,7 +576,11 @@
     if (!ticking) { ticking = true; requestAnimationFrame(() => { onScroll(); ticking = false; }); }
   }, { passive: true });
   addEventListener('resize', onScroll);
+  personMotion.addEventListener('change', onScroll);
+  document.fonts.ready.then(onScroll);
   onScroll();
+
+  if (saasLayout) setStep(0);
 
   /* ── Desplazamiento suave para links internos y pestañas ──
      Duración según la distancia; se cancela si la persona mueve la rueda o toca la pantalla. */
