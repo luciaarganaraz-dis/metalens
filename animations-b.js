@@ -379,7 +379,8 @@
       next = 0;
       rects.forEach((rect, i) => {
         const heldLine = parseFloat(featureLinks[i].row.style.getPropertyValue('--feature-reading-line'));
-        if (rect.top <= (Number.isFinite(heldLine) ? heldLine : readingLine)) next = i;
+        // Scroll offsets can land a fraction of a pixel beyond the anchor.
+        if (rect.top <= (Number.isFinite(heldLine) ? heldLine : readingLine) + 1) next = i;
       });
     }
     if (next === activeFeature) return;
@@ -647,10 +648,12 @@
     const target = id ? document.getElementById(id) : document.documentElement;
     if (!target) return;
     ev.preventDefault();
-    const y = id ? target.getBoundingClientRect().top + scrollY : 0;
+    const anchorOffset = () => target.matches('.feature-row')
+      ? parseFloat(target.style.getPropertyValue('--feature-reading-line')) || 0 : 0;
+    const y = id ? target.getBoundingClientRect().top + scrollY - anchorOffset() : 0;
     glideTo(y, () => {
       if (id) {
-        const top = target.getBoundingClientRect().top;
+        const top = target.getBoundingClientRect().top - anchorOffset();
         if (Math.abs(top) > 1) scrollTo(0, scrollY + top);
       }
       history.replaceState(null, '', id ? '#' + id : location.pathname + location.search);

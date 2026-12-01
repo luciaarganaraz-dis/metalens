@@ -100,10 +100,20 @@ html.js .site--saas .product::after, .site--saas .product::after { display: none
 .features__intro > p { width: calc(400 * var(--u)); font: 500 calc(20 * var(--u))/calc(20 * var(--u)) var(--sans); letter-spacing: .4px; text-transform: uppercase; }
 .features__intro > p br { display: none; }
 @media (min-width: 1024px) {
-  .features__intro { grid-template-rows: calc(157 * var(--u)); }
+  .features { --feature-heading-top: clamp(24px, 5dvh, 64px); --feature-heading-gap: calc(80 * var(--u)); }
+  .features__intro { top: var(--feature-heading-top); grid-template-rows: calc(157 * var(--u)); }
   .site--saas .features__intro .display-80 { align-self: center; font-size: calc(80 * var(--u)); line-height: calc(84 * var(--u)); }
   .features__intro > p { height: calc(57 * var(--u)); }
   .features__intro > p br { display: initial; }
+  /* The heading is the stationary reading frame. Rows scroll underneath its
+     opaque, full-width background without moving or fading the heading. */
+  .features[data-sticky-heading] .features__intro { position: sticky; z-index: 3; isolation: isolate; }
+  .features[data-sticky-heading] .features__intro::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    top: calc(-1 * var(--feature-heading-top) - 2px); bottom: calc(-1 * var(--feature-heading-gap));
+    left: calc((1232 * var(--u) - 100vw) / 2); width: 100vw;
+    background: var(--paper); border-bottom: 1px solid var(--sky);
+  }
 }
 .features__layout { --rule-inset: calc((100vw - 1440 * var(--u)) / 2 + 104 * var(--u)); position: relative; display: grid; width: calc(1230 * var(--u)); max-width: 100%; grid-template-columns: calc(503 * var(--u)) minmax(0, 1fr); margin-top: calc(80 * var(--u)); border-block: 1px solid var(--sky); align-items: stretch; }
 /* Section boundaries stay in the document flow, spanning the viewport. */
@@ -126,7 +136,7 @@ html.js .site--saas .product::after, .site--saas .product::after { display: none
 .feature-row {
   --feature-rule-start: calc(85 * var(--u)); --feature-rule-end: calc(var(--rule-inset) + 2 * var(--u)); --feature-rule-gap: calc(56 * var(--u));
   position: relative; min-width: 0; min-height: calc(646 * var(--u));
-  padding: calc(55 * var(--u)) 0 var(--feature-rule-gap) calc(85 * var(--u)); scroll-margin-top: calc(24 * var(--u));
+  padding: calc(55 * var(--u)) 0 var(--feature-rule-gap) calc(85 * var(--u)); scroll-margin-top: var(--feature-reading-line, calc(24 * var(--u)));
 }
 .feature-row__content { position: relative; display: flex; flex-direction: column; gap: calc(32 * var(--u)); width: 100%; }
 /* Each separator belongs to the same sticky block as its copy and artwork.
