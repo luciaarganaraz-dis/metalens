@@ -129,11 +129,13 @@
         visibilityObserver.unobserve(state.media);
       }
     });
-  }, { threshold: 0 });
+  }, { root: document, threshold: 0 });
 
   function configureCues() {
     const viewport = document.documentElement.clientHeight;
-    // Read only when layout changes; IntersectionObserver handles the scroll position.
+    // An explicit document root keeps cues in this viewport, including scaled
+    // QA iframes. An implicit root uses the outer page's viewport and margins.
+    // Read only when layout changes; IntersectionObserver handles scrolling.
     const cues = artworks.map(state => {
       const held = state.row.hasAttribute('data-scroll-hold') && state.content;
       const target = held ? state.content : state.media;
@@ -152,7 +154,7 @@
       state.artwork.dataset.motionCue = held ? 'hold' : 'visible';
       state.cueObserver = new IntersectionObserver(entries => {
         if (entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= threshold)) play(state);
-      }, { rootMargin: `0px 0px -${bottom}px 0px`, threshold });
+      }, { root: document, rootMargin: `0px 0px -${bottom}px 0px`, threshold });
       state.cueObserver.observe(target);
     });
   }

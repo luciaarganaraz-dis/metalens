@@ -111,7 +111,7 @@ html.js .site--saas .product::after, .site--saas .product::after { display: none
 .features__layout::before { top: -1px; }
 .features__layout::after { bottom: -1px; }
 .features__nav { position: relative; margin-left: calc(1 * var(--u)); padding: calc(55 * var(--u)) calc(32 * var(--u)) calc(28 * var(--u)); border-right: 1px solid var(--sky); }
-.features__nav ol { position: sticky; top: calc(32 * var(--u)); list-style: none; display: grid; gap: calc(12 * var(--u)); }
+.features__nav ol { position: sticky; top: var(--feature-nav-top, calc(32 * var(--u))); list-style: none; display: grid; gap: calc(12 * var(--u)); }
 .features__nav a { position: relative; isolation: isolate; display: flex; gap: calc(16 * var(--u)); align-items: center; min-height: calc(31 * var(--u)); font: 400 calc(18 * var(--u))/calc(31 * var(--u)) var(--sans); }
 .features__nav a::before { content: ""; position: absolute; left: calc(-12 * var(--u)); top: 50%; width: 2px; height: calc(22 * var(--u)); transform: translateY(-50%); border-radius: 1px; background: currentColor; opacity: 0; pointer-events: none; transition: opacity 160ms cubic-bezier(.22, 1, .36, 1); }
 .features__nav a span { width: calc(33 * var(--u)); flex: none; font-weight: 500; }
@@ -175,6 +175,27 @@ html.js .site--saas .product::after, .site--saas .product::after { display: none
 .site--saas .col a { font: 400 calc(18 * var(--u))/calc(36.997 * var(--u)) var(--sans); color: #fff; text-box-trim: trim-both; text-box-edge: cap alphabetic; }
 .site--saas .col__aerolab { padding-top: 0; }
 .site--saas .col__aerolab img { max-width: 100%; height: auto; }
+
+/* Large monitors: keep related content together and let the entire demo fit
+   in the viewing area. The 1440px and mobile compositions keep their spacing. */
+@media (min-width: 1600px) {
+  .site--saas .product {
+    padding-block: clamp(64px, 8dvh, 112px);
+    border-image-outset: 2px 100vmax 0;
+  }
+  .site--saas .demo__left { justify-content: flex-start; gap: clamp(40px, 5dvh, 72px); }
+}
+
+/* Compact text interludes only on ultra-wide monitors. Keep the full-screen
+   reading moments and surrounding spacing on standard desktop displays. */
+@media (min-width: 2560px) and (min-aspect-ratio: 2/1) {
+  .site--saas :is(.intro, .person) {
+    min-height: 0;
+    padding-block: clamp(64px, 7dvh, 100px);
+  }
+  .site--saas .migration { padding-block: clamp(72px, 6dvh, 96px); }
+  .site--saas .features { padding-top: clamp(64px, 6dvh, 88px); }
+}
 
 @media (max-width: 1023px) {
   .site--saas :is(.hero, .product, .intro, .migration, .person, .features, .faq, .demo) { width: 100%; }

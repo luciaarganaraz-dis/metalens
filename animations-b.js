@@ -348,8 +348,8 @@
     const reveal = (entries, obs) => entries.forEach(e => {
       if (e.isIntersecting) { e.target.classList.add('is-in'); obs.unobserve(e.target); }
     });
-    const io = new IntersectionObserver(reveal, { rootMargin: saasLayout ? '0px 0px -24px 0px' : '0px 0px -12% 0px' });
-    const ioEdge = new IntersectionObserver(reveal, { rootMargin: '0px' });   // lo que vive pegado al fondo de la página
+    const io = new IntersectionObserver(reveal, { root: saasLayout ? document : null, rootMargin: saasLayout ? '0px 0px -24px 0px' : '0px 0px -12% 0px' });
+    const ioEdge = new IntersectionObserver(reveal, { root: saasLayout ? document : null, rootMargin: '0px' });   // lo que vive pegado al fondo de la página
     $$('[data-reveal]').forEach(el => (el.matches('.demo__logo-mask') ? ioEdge : io).observe(el));
     $$('.price-card').forEach(el => io.observe(el));
   }
@@ -377,7 +377,10 @@
     let next = -1;
     if (rects[0].top < vh && rects[rects.length - 1].bottom > 0) {
       next = 0;
-      rects.forEach((rect, i) => { if (rect.top <= readingLine) next = i; });
+      rects.forEach((rect, i) => {
+        const heldLine = parseFloat(featureLinks[i].row.style.getPropertyValue('--feature-reading-line'));
+        if (rect.top <= (Number.isFinite(heldLine) ? heldLine : readingLine)) next = i;
+      });
     }
     if (next === activeFeature) return;
     featureLinks.forEach(({ link }, i) => {
