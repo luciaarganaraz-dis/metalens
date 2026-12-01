@@ -492,12 +492,13 @@
   function setDemoSource(demo, keepTime = false) {
     const name = (demoMobile.matches && demo.dataset.demoMobile) || demo.dataset.demo;
     const src = `assets/demos/${name}.mp4?v=7`;
+    const poster = `assets/demos/${name}.jpg?v=6`;
+    if (demoVideo.getAttribute('poster') !== poster) demoVideo.poster = poster;
     if (demoVideo.getAttribute('src') === src) return false;
 
     const time = keepTime ? (demoResumeTime ?? demoVideo.currentTime) : 0;
     demoVideo.pause();
     demoResumeTime = time > 0 ? time : null;
-    demoVideo.poster = `assets/demos/${name}.jpg?v=6`;
     demoVideo.src = src;
     return true;
   }
@@ -576,6 +577,7 @@
     if (!ticking) { ticking = true; requestAnimationFrame(() => { onScroll(); ticking = false; }); }
   }, { passive: true });
   addEventListener('resize', onScroll);
+  addEventListener('features:layout', onScroll);
   personMotion.addEventListener('change', onScroll);
   document.fonts.ready.then(onScroll);
   onScroll();

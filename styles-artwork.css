@@ -753,3 +753,31 @@
 .art-dashboard__icon-13 { position:absolute; display:block; inset:0; max-width:none; width:100%; height:100%; }
 .art-dashboard__view-all-tasks { position:absolute; height:calc(25.667 * var(--art-u)); left:calc(973.62 * var(--art-u)); overflow:clip; top:calc(997.58 * var(--art-u)); width:calc(90.689 * var(--art-u)); }
 .art-dashboard__view-all-tasks-2 { word-break:break-word; position:absolute; font-family:'Geist', sans-serif; font-weight:400; line-height:normal; left:calc(13.69 * var(--art-u)); font-size:calc(10.267 * var(--art-u)); color:#f1f3f8; top:calc(5.99 * var(--art-u)); white-space:nowrap; }
+
+/* Enlarged feature panels · Figma 993:4422 (642 × 453).
+ * Reuse the editable layers above, scaling their CSS lengths to each new composition.
+ * The hero dashboard keeps its independent 1232px coordinate system. */
+.feature-row__media .artwork { --slot-u:calc(100cqw / 642); }
+.feature-row__media .artwork__scene { inset:0; width:100%; height:100%; }
+.feature-row__media .artwork--assistant { --art-u:calc(2.45082 * var(--slot-u)); }
+.feature-row__media .artwork--assistant .artwork__scene { left:calc(22 * var(--slot-u)); top:calc(-102.784615 * var(--slot-u)); right:auto; bottom:auto; width:calc(598 * var(--slot-u)); height:calc(512.9 * var(--slot-u)); }
+.feature-row__media .artwork--simulate { --art-u:calc(1.80078 * var(--slot-u)); }
+.feature-row__media .art-simulate__publish-actions { left:calc(280 * var(--slot-u)); top:calc(22 * var(--slot-u)); }
+.feature-row__media .art-simulate__preview { left:calc(101 * var(--slot-u)); top:calc(58 * var(--slot-u)); }
+.feature-row__media .artwork--collections { --art-u:calc(1.800136 * var(--slot-u)); }
+.feature-row__media .art-collections__job-openings { left:calc(101.771545 * var(--slot-u)); top:calc(50 * var(--slot-u)); translate:none; }
+.feature-row__media .art-collections__events { left:calc(102.000061 * var(--slot-u)); top:calc(284.49791 * var(--slot-u)); translate:none; }
+.feature-row__media .art-collections__products { left:calc(75.999888 * var(--slot-u)); top:calc(160.448441 * var(--slot-u)); translate:none; }
+.feature-row__media .artwork--forms { --art-u:calc(1.800123 * var(--slot-u)); }
+.feature-row__media .art-forms__form-stack { left:calc(101 * var(--slot-u)); top:calc(31 * var(--slot-u)); }
+.feature-row__media :is(.art-forms__add-form, .art-forms__export-csv) { --art-u:calc(1.819855 * var(--slot-u)); left:calc(384 * var(--slot-u)); }
+.feature-row__media .art-forms__add-form { top:calc(61 * var(--slot-u)); }
+.feature-row__media .art-forms__export-csv { top:calc(110.13623 * var(--slot-u)); }
+.feature-row__media .artwork--analytics { --art-u:calc(1.726667 * var(--slot-u)); }
+.feature-row__media .art-analytics__visits { left:calc(109.999924 * var(--slot-u)); top:calc(80.000221 * var(--slot-u)); translate:none; }
+.feature-row__media .art-analytics__main-goal { left:calc(413 * var(--slot-u)); top:calc(296 * var(--slot-u)); }
+.feature-row__media .art-analytics__rewrite-idea { left:calc(295 * var(--slot-u)); top:calc(22 * var(--slot-u)); }
+.feature-row__media .art-analytics__layer-3 { left:calc(21 * var(--slot-u)); top:calc(34 * var(--slot-u)); }
+.feature-row__media .artwork--profiles { --art-u:calc(2.45082 * var(--slot-u)); }
+.feature-row__media .art-profiles__editing-canvas { left:calc(22 * var(--slot-u)); top:calc(22 * var(--slot-u)); }
+.feature-row__media .art-profiles__audience-menu { left:calc(509.599579 * var(--slot-u)); top:calc(47.299887 * var(--slot-u)); }

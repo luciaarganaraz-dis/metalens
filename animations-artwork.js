@@ -1,5 +1,5 @@
-/* Feature artwork entrances. Artwork is visible by default; only animate on entry.
-   Replay only after the entire illustration leaves the viewport. */
+/* Layered feature demos play when the step reaches its reading pause.
+   Artwork stays visible while waiting. Replay only after it leaves the viewport. */
 (() => {
   if (!('IntersectionObserver' in window) || !Element.prototype.animate) return;
 
@@ -12,40 +12,41 @@
 
   const sequences = {
     assistant: [
-      layer('editor', move(0, 12, .98)),
-      layer('toolbar', move(0, -4), 100, 380),
-      layer('headline', move(0, 5), 180, 480),
-      layer('selection', 'scaleX(.08)', 400, 560, '0% 50%')
+      layer('editor', move(0, 8, .99), 0, 700),
+      layer('headline', move(0, 10), 160, 650),
+      layer('first-line-selected', 'scaleX(.04)', 480, 650, '0% 50%'),
+      layer('second-line-selected', 'scaleX(.04)', 660, 650, '0% 50%'),
+      layer('headline-focus-underline', 'scaleX(.04)', 820, 500, '0% 50%')
     ],
     simulate: [
-      layer('preview', move(0, 16, .975)),
-      layer('publish-actions', move(0, -6), 140, 440),
-      layer('before', move(-7, 0), 290, 420),
-      layer('after', move(7, 0, .95), 400, 500)
+      layer('preview', move(0, 18, .96), 0, 760),
+      layer('before', move(-10, 0), 260, 500),
+      layer('after', move(10, 0, .92), 520, 650),
+      layer('publish-actions', move(0, -8), 700, 500)
     ],
     collections: [
-      layer('job-openings', move(0, 32, .94), 0, 680),
-      layer('events', move(0, -32, .94), 90, 680),
-      layer('products', move(0, 10, .92), 180, 720)
+      layer('job-openings', move(0, 44, .92), 0, 900),
+      layer('events', move(0, -44, .92), 120, 900),
+      layer('products', move(0, 8, .9), 300, 900)
     ],
     forms: [
-      layer('submission', move(0, 16, .975), 0, 640),
-      layer('add-form', move(12, 3, .94), 300, 480),
-      layer('export-csv', move(12, 3, .94), 420, 480)
+      layer('submission', move(0, 16, .97), 0, 700),
+      layer('add-form', move(-20, 0, .9), 500, 550),
+      layer('export-csv', move(-20, 0, .9), 680, 550)
     ],
     analytics: [
-      layer('visits', move(0, 12, .98), 0, 560),
+      layer('visits', move(0, 10, .98), 0, 600),
       ...Array.from({ length: 10 }, (_, i) =>
-        layer(`day-${i + 1}`, 'scaleY(.08)', 200 + i * 32, 520, '50% 100%')),
-      layer('main-goal', move(14, 10, .94), 480, 560),
-      layer('rewrite-idea', move(0, -12, .94), 600, 560)
+        layer(`day-${i + 1}`, 'scaleY(.08)', 260 + i * 40, 650, '50% 100%')),
+      layer('main-goal', move(18, 12, .92), 760, 600),
+      layer('rewrite-idea', move(0, -14, .92), 900, 600)
     ],
     profiles: [
-      layer('editing-canvas', move(0, 12, .98)),
-      layer('audience-menu', move(0, -5, .92), 300, 460, '100% 0%'),
-      layer('everyone-2', move(4, 0), 360, 340),
-      layer('current-student', move(4, 0), 420, 340),
-      layer('employer', move(4, 0), 480, 340)
+      layer('editing-canvas', move(0, 8, .99), 0, 700),
+      layer('audience-menu', move(0, -8, .9), 460, 560, '100% 0%'),
+      layer('everyone-2', move(5, 0), 600, 360),
+      layer('current-student', move(5, 0), 720, 360),
+      layer('employer', move(5, 0), 840, 360)
     ]
   };
 
@@ -53,10 +54,14 @@
     .map(artwork => ({
       artwork,
       media: artwork.closest('.feature-row__media'),
+      row: artwork.closest('.feature-row'),
+      content: artwork.closest('.feature-row__content'),
       parts: (sequences[artwork.dataset.artwork] || []).map(part => ({
         ...part, element: artwork.querySelector(part.selector)
       })).filter(part => part.element),
       animations: [],
+      cueObserver: null,
+      failed: false,
       generation: 0,
       status: 'static'
     }))
@@ -89,10 +94,14 @@
     const generation = state.generation;
     let remaining = state.parts.length;
     try {
-      state.parts.forEach(({ element, from, delay, duration, origin }) => {
+      // Preserve authored translucency, especially the Assistant text selection.
+      const parts = state.parts.map(part => ({
+        ...part, opacity: parseFloat(getComputedStyle(part.element).opacity)
+      }));
+      parts.forEach(({ element, from, delay, duration, origin, opacity }) => {
         const animation = element.animate([
-          { opacity: .65, transform: from, transformOrigin: origin },
-          { opacity: 1, transform: 'none', transformOrigin: origin }
+          { opacity: opacity * .65, transform: from, transformOrigin: origin },
+          { opacity, transform: 'none', transformOrigin: origin }
         ], { duration, delay, easing, fill: 'backwards' });
         state.animations.push(animation);
         animation.onfinish = () => {
@@ -105,33 +114,65 @@
       // Animation support must never prevent the artwork from being displayed.
       cancel(state);
       setStatus(state, 'static');
-      observer.unobserve(state.media);
+      state.failed = true;
+      state.cueObserver?.disconnect();
+      visibilityObserver.unobserve(state.media);
     }
   }
 
   const byMedia = new Map(artworks.map(state => [state.media, state]));
-  const observer = new IntersectionObserver(entries => {
+  const visibilityObserver = new IntersectionObserver(entries => {
     if (preference.matches) return;
     entries.forEach(entry => {
       const state = byMedia.get(entry.target);
-      if (entry.isIntersecting) play(state);
-      else if (!entry.isIntersecting && state.status !== 'ready') prepare(state);
+      if (!entry.isIntersecting && state.status !== 'ready' && !state.failed) prepare(state);
     });
   }, { threshold: 0 });
 
-  function syncPreference() {
-    observer.disconnect();
-    artworks.forEach(state => {
-      if (preference.matches) {
-        cancel(state);
-        setStatus(state, 'reduced');
-      } else {
-        prepare(state);
-        observer.observe(state.media);
-      }
+  function configureCues() {
+    const viewport = document.documentElement.clientHeight;
+    // Read only when layout changes; IntersectionObserver handles the scroll position.
+    const cues = artworks.map(state => {
+      const held = state.row.hasAttribute('data-scroll-hold') && state.content;
+      const target = held ? state.content : state.media;
+      const height = target.getBoundingClientRect().height;
+      const pinTop = held ? parseFloat(getComputedStyle(state.content).top) : 0;
+      return {
+        state, target, held,
+        bottom: held ? Math.max(0, viewport - pinTop - height - 1) : 0,
+        threshold: held ? 1 : Math.min(.65, viewport * .6 / Math.max(1, height))
+      };
+    });
+    cues.forEach(({ state, target, held, bottom, threshold }) => {
+      state.cueObserver?.disconnect();
+      state.cueObserver = null;
+      if (preference.matches || state.failed) return;
+      state.artwork.dataset.motionCue = held ? 'hold' : 'visible';
+      state.cueObserver = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= threshold)) play(state);
+      }, { rootMargin: `0px 0px -${bottom}px 0px`, threshold });
+      state.cueObserver.observe(target);
     });
   }
 
+  function syncPreference() {
+    visibilityObserver.disconnect();
+    artworks.forEach(state => {
+      state.cueObserver?.disconnect();
+      if (preference.matches) {
+        cancel(state);
+        setStatus(state, 'reduced');
+      } else if (state.failed) {
+        setStatus(state, 'static');
+      } else {
+        prepare(state);
+        visibilityObserver.observe(state.media);
+      }
+    });
+    configureCues();
+  }
+
+  addEventListener('features:layout', configureCues);
   preference.addEventListener('change', syncPreference);
   syncPreference();
 })();
