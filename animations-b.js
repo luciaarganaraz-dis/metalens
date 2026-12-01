@@ -1,7 +1,9 @@
 /* Metalens — motion
    Todo en vanilla. Si el sistema pide menos movimiento, se muestra el estado final. */
 (() => {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+  let reduce = motionPreference.matches;
+  const saasLayout = document.body.classList.contains('site--saas');
   const $  = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -41,7 +43,8 @@
   splitHeroLines();
   mobileTitles.addEventListener('change', splitHeroLines);
   const nav = $('.nav'), menuToggle = $('.nav__toggle');
-  function setMenuOpen(open) {
+  function setMenuOpen(open, instant = false) {
+    nav.classList.toggle('is-instant', instant);
     if (open) {   // la X queda exactamente donde estaba la hamburguesa, aunque la página esté un poco scrolleada
       const r = menuToggle.getBoundingClientRect();
       nav.style.setProperty('--tg-top', r.top + 'px');
@@ -52,11 +55,11 @@
     menuToggle.setAttribute('aria-expanded', String(open));
     menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   }
-  menuToggle.addEventListener('click', () => setMenuOpen(menuToggle.getAttribute('aria-expanded') !== 'true'));
-  $$('.nav__links a').forEach(link => link.addEventListener('click', () => setMenuOpen(false)));
+  menuToggle.addEventListener('click', event => setMenuOpen(menuToggle.getAttribute('aria-expanded') !== 'true', event.detail === 0));
+  $$('.nav__links a').forEach(link => link.addEventListener('click', event => setMenuOpen(false, event.detail === 0)));
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && nav.classList.contains('is-open')) {
-      setMenuOpen(false);
+      setMenuOpen(false, true);
       menuToggle.focus();
     }
   });
@@ -304,7 +307,10 @@
   /* Person statement: a black layer fades in over each blue word as we scroll.
      Keep real text in the flow so wrapping and selection stay natural. */
   const personStatement = $('.person__statement');
-  const personMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const personMotion = motionPreference;
+  const nativePersonTimeline = saasLayout && CSS.supports('animation-timeline: --person-ink')
+    && CSS.supports('animation-range: cover 0% cover 100%')
+    && CSS.supports('view-timeline-inset: 35% 18%');
   const personInk = [];
   let personProgress = -1;
   if (personStatement) {
@@ -323,18 +329,26 @@
       personInk.push(ink);
     });
     personStatement.replaceChildren(fragment);
+    if (nativePersonTimeline) {
+      personStatement.setAttribute('data-scroll-ink', '');
+      const overlap = 2.5, total = personInk.length + overlap - 1;
+      personInk.forEach((ink, i) => {
+        ink.style.animationRange = `cover ${i / total * 100}% cover ${(i + overlap) / total * 100}%`;
+      });
+    }
   }
 
   /* ── 3. Fades genéricos ── */
   $$('.tag, .migration__lead, .person__copy, .label-mako, .label-supreme, .form, .cols, .demo__note, .demo__logo-mask, .feat, .live__panel')
+    .filter(el => !saasLayout || !el.matches('.form, .cols'))
     .forEach(el => el.setAttribute('data-reveal', ''));
 
-  if (reduce) { $$('[data-reveal]').forEach(el => el.classList.add('is-in')); }
+  if (reduce || !('IntersectionObserver' in window)) { $$('[data-reveal], .price-card').forEach(el => el.classList.add('is-in')); }
   else {
     const reveal = (entries, obs) => entries.forEach(e => {
       if (e.isIntersecting) { e.target.classList.add('is-in'); obs.unobserve(e.target); }
     });
-    const io = new IntersectionObserver(reveal, { rootMargin: '0px 0px -12% 0px' });
+    const io = new IntersectionObserver(reveal, { rootMargin: saasLayout ? '0px 0px -24px 0px' : '0px 0px -12% 0px' });
     const ioEdge = new IntersectionObserver(reveal, { rootMargin: '0px' });   // lo que vive pegado al fondo de la página
     $$('[data-reveal]').forEach(el => (el.matches('.demo__logo-mask') ? ioEdge : io).observe(el));
     $$('.price-card').forEach(el => io.observe(el));
@@ -347,7 +361,6 @@
   });
 
   /* ── 4. Animaciones ligadas al scroll ── */
-  const saasLayout = document.body.classList.contains('site--saas');
   const steps  = $('.steps');
   const pin    = $('.steps__pin');
   const cards  = $$('.step');
@@ -387,21 +400,29 @@
 
   function onScroll() {
     const vh = innerHeight;
+    // Read geometry before updating the menu or word layers. Modern browsers
+    // run the paragraph on a CSS view timeline; this is the compatibility path.
+    const personRect = personStatement && !nativePersonTimeline ? personStatement.getBoundingClientRect() : null;
     updateFeatureNavigation(vh);
 
     // Read the paragraph from left to right, in either scroll direction.
-    if (personStatement) {
-      const r = personStatement.getBoundingClientRect();
+    if (personRect) {
+      const r = personRect;
       const progress = personMotion.matches ? 1 : clamp((vh * .82 - r.top) / (r.height + vh * .47));
       if (progress !== personProgress) {
         const overlap = 2.5;
         const cursor = progress * (personInk.length + overlap - 1);
         personInk.forEach((ink, i) => {
-          ink.style.opacity = clamp((cursor - i) / overlap).toFixed(3);
+          const opacity = clamp((cursor - i) / overlap).toFixed(3);
+          if (ink.style.opacity !== opacity) ink.style.opacity = opacity;
         });
         personProgress = progress;
       }
     }
+
+    // The SaaS intro and migration cards are static. Skip legacy measurements
+    // and style writes entirely on this layout.
+    if (saasLayout) return;
 
     // intro: palabra por palabra
     {
@@ -526,7 +547,7 @@
       const was = t.classList.contains('is-on'), on = saasLayout ? i === n : i <= n;
       t.classList.toggle('is-on', on);               // SaaS: solo la pestaña activa; layout anterior: pasos acumulativos
       t.classList.remove('is-new');
-      if (on && !was) { void t.offsetWidth; t.classList.add('is-new'); }   // el que recién se pinta: su texto sube
+      if (!saasLayout && on && !was) { void t.offsetWidth; t.classList.add('is-new'); }   // el que recién se pinta: su texto sube
       t.setAttribute('aria-selected', i === n);
       t.tabIndex = i === n ? 0 : -1;
     });
@@ -597,17 +618,18 @@
   addEventListener('keydown', event => {
     if (!event.defaultPrevented) cancelGlide();
   });
-  function glideTo(y, done, keepProductStep = false) {
+  function glideTo(y, done, keepProductStep = false, instant = false) {
     cancelGlide();
     lockProductStep = keepProductStep;
+    y = clamp(y, 0, Math.max(0, document.documentElement.scrollHeight - innerHeight));
     const from = scrollY, dist = y - from;
     const finish = () => {
       glide = 0;
       lockProductStep = false;
       done?.();
     };
-    if (reduce || Math.abs(dist) < 2) { scrollTo(0, y); finish(); return; }
-    const dur = Math.min(1600, Math.max(600, 450 + Math.abs(dist) * 0.12));
+    if (reduce || instant || Math.abs(dist) < 2) { scrollTo(0, y); finish(); return; }
+    const dur = saasLayout ? Math.min(650, 320 + Math.abs(dist) * .045) : Math.min(1600, Math.max(600, 450 + Math.abs(dist) * .12));
     const t0 = performance.now();
     const step = now => {
       const t = Math.min(1, (now - t0) / dur);
@@ -630,25 +652,32 @@
       }
       history.replaceState(null, '', id ? '#' + id : location.pathname + location.search);
       if (id) { target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
-    });
+    }, false, ev.detail === 0);
   }));
 
   /* ── 5. FAQ: abrir/cerrar con altura suave, uno por vez ── */
   const items = $$('.qa');
-  const DUR = reduce ? 0 : 420, EASE = 'cubic-bezier(.2,.7,.1,1)';
+  const EASE = 'cubic-bezier(.22,1,.36,1)';
   const faqAnimations = new WeakMap();
 
-  function animateHeight(d, open) {
+  function animateHeight(d, open, instant = false) {
     const from = d.offsetHeight;
     const previous = faqAnimations.get(d);
     if (previous) {
       previous.onfinish = null;
       previous.cancel();
     }
+    if (reduce || instant || !d.animate) {
+      d.open = open;
+      d.classList.toggle('is-open', open);
+      d.style.overflow = '';
+      faqAnimations.delete(d);
+      return;
+    }
     if (open) d.open = true;
     d.classList.toggle('is-open', open);
     const to = open ? d.offsetHeight : closedHeight(d);
-    const a = d.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: DUR, easing: EASE });
+    const a = d.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: saasLayout ? 230 : 420, easing: EASE });
     faqAnimations.set(d, a);
     d.style.overflow = 'hidden';
     a.onfinish = () => {
@@ -670,8 +699,20 @@
     $('summary', d).addEventListener('click', ev => {
       ev.preventDefault();
       const opening = !d.classList.contains('is-open');
-      items.forEach(o => o !== d && o.classList.contains('is-open') && animateHeight(o, false));
-      animateHeight(d, opening);
+      items.forEach(o => o !== d && o.classList.contains('is-open') && animateHeight(o, false, ev.detail === 0));
+      animateHeight(d, opening, ev.detail === 0);
     });
+  });
+
+  // Preference changes take effect immediately, including in-flight interactions.
+  motionPreference.addEventListener('change', () => {
+    reduce = motionPreference.matches;
+    document.documentElement.classList.toggle('reduce', reduce);
+    if (reduce) {
+      $$('[data-reveal], .price-card').forEach(el => el.classList.add('is-in'));
+      cancelGlide();
+      items.forEach(d => animateHeight(d, d.classList.contains('is-open'), true));
+    }
+    onScroll();
   });
 })();

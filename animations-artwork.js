@@ -1,5 +1,5 @@
-/* Layered feature demos play when the step reaches its reading pause.
-   Artwork stays visible while waiting. Replay only after it leaves the viewport. */
+/* Layered feature demos get one subtle cue at their reading pause.
+   Every layer starts and ends at its authored position and opacity. */
 (() => {
   if (!('IntersectionObserver' in window) || !Element.prototype.animate) return;
 
@@ -12,41 +12,35 @@
 
   const sequences = {
     assistant: [
-      layer('editor', move(0, 8, .99), 0, 700),
-      layer('headline', move(0, 10), 160, 650),
-      layer('first-line-selected', 'scaleX(.04)', 480, 650, '0% 50%'),
-      layer('second-line-selected', 'scaleX(.04)', 660, 650, '0% 50%'),
-      layer('headline-focus-underline', 'scaleX(.04)', 820, 500, '0% 50%')
+      layer('headline', move(0, -2), 0, 440),
+      layer('first-line-selected', 'scaleX(.97)', 40, 480, '0% 50%'),
+      layer('second-line-selected', 'scaleX(.97)', 100, 480, '0% 50%'),
+      layer('headline-focus-underline', 'scaleX(.95)', 160, 440, '0% 50%')
     ],
     simulate: [
-      layer('preview', move(0, 18, .96), 0, 760),
-      layer('before', move(-10, 0), 260, 500),
-      layer('after', move(10, 0, .92), 520, 650),
-      layer('publish-actions', move(0, -8), 700, 500)
+      layer('before', move(-4, 0), 0, 460),
+      layer('after', move(4, 0, 1.015), 60, 500),
+      layer('publish-actions', move(0, -3), 140, 440)
     ],
     collections: [
-      layer('job-openings', move(0, 44, .92), 0, 900),
-      layer('events', move(0, -44, .92), 120, 900),
-      layer('products', move(0, 8, .9), 300, 900)
+      layer('job-openings', move(0, -8), 0, 560),
+      layer('events', move(0, 8), 40, 560),
+      layer('products', move(0, -3, 1.015), 100, 560)
     ],
     forms: [
-      layer('submission', move(0, 16, .97), 0, 700),
-      layer('add-form', move(-20, 0, .9), 500, 550),
-      layer('export-csv', move(-20, 0, .9), 680, 550)
+      layer('add-form', move(4, 0, 1.015), 0, 480),
+      layer('export-csv', move(4, 0, 1.015), 100, 480)
     ],
     analytics: [
-      layer('visits', move(0, 10, .98), 0, 600),
       ...Array.from({ length: 10 }, (_, i) =>
-        layer(`day-${i + 1}`, 'scaleY(.08)', 260 + i * 40, 650, '50% 100%')),
-      layer('main-goal', move(18, 12, .92), 760, 600),
-      layer('rewrite-idea', move(0, -14, .92), 900, 600)
+        layer(`day-${i + 1}`, 'scaleY(.9)', i * 16, 440, '50% 100%')),
+      layer('main-goal', move(-4, -3, 1.01), 120, 500),
+      layer('rewrite-idea', move(0, 4), 180, 460)
     ],
     profiles: [
-      layer('editing-canvas', move(0, 8, .99), 0, 700),
-      layer('audience-menu', move(0, -8, .9), 460, 560, '100% 0%'),
-      layer('everyone-2', move(5, 0), 600, 360),
-      layer('current-student', move(5, 0), 720, 360),
-      layer('employer', move(5, 0), 840, 360)
+      layer('audience-menu', move(0, -4, 1.01), 0, 500, '100% 0%'),
+      layer('current-student', move(3, 0), 100, 440),
+      layer('employer', move(3, 0), 160, 440)
     ]
   };
 
@@ -63,6 +57,7 @@
       cueObserver: null,
       failed: false,
       generation: 0,
+      played: false,
       status: 'static'
     }))
     .filter(state => state.parts.length);
@@ -90,24 +85,26 @@
 
   function play(state) {
     if (state.status !== 'ready' || preference.matches) return;
+    state.played = true;
     setStatus(state, 'playing');
     const generation = state.generation;
     let remaining = state.parts.length;
     try {
-      // Preserve authored translucency, especially the Assistant text selection.
-      const parts = state.parts.map(part => ({
-        ...part, opacity: parseFloat(getComputedStyle(part.element).opacity)
-      }));
-      parts.forEach(({ element, from, delay, duration, origin, opacity }) => {
+      // No opacity dip or jump backwards on a card that is already visible.
+      // Only small internal details move; the canvas and dividers stay still.
+      state.parts.forEach(({ element, from, delay, duration, origin }) => {
         const animation = element.animate([
-          { opacity: opacity * .65, transform: from, transformOrigin: origin },
-          { opacity, transform: 'none', transformOrigin: origin }
-        ], { duration, delay, easing, fill: 'backwards' });
+          { transform: 'none', transformOrigin: origin, offset: 0 },
+          { transform: from, transformOrigin: origin, offset: .35 },
+          { transform: 'none', transformOrigin: origin, offset: 1 }
+        ], { duration, delay, easing, fill: 'none' });
         state.animations.push(animation);
         animation.onfinish = () => {
           if (state.generation !== generation || --remaining) return;
           cancel(state);
           setStatus(state, 'complete');
+          state.cueObserver?.disconnect();
+          visibilityObserver.unobserve(state.media);
         };
       });
     } catch {
@@ -125,7 +122,12 @@
     if (preference.matches) return;
     entries.forEach(entry => {
       const state = byMedia.get(entry.target);
-      if (!entry.isIntersecting && state.status !== 'ready' && !state.failed) prepare(state);
+      if (!entry.isIntersecting && state.status === 'playing') {
+        cancel(state);
+        setStatus(state, 'complete');
+        state.cueObserver?.disconnect();
+        visibilityObserver.unobserve(state.media);
+      }
     });
   }, { threshold: 0 });
 
@@ -146,7 +148,7 @@
     cues.forEach(({ state, target, held, bottom, threshold }) => {
       state.cueObserver?.disconnect();
       state.cueObserver = null;
-      if (preference.matches || state.failed) return;
+      if (preference.matches || state.failed || state.played) return;
       state.artwork.dataset.motionCue = held ? 'hold' : 'visible';
       state.cueObserver = new IntersectionObserver(entries => {
         if (entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= threshold)) play(state);
@@ -162,6 +164,9 @@
       if (preference.matches) {
         cancel(state);
         setStatus(state, 'reduced');
+      } else if (state.played && !state.failed) {
+        cancel(state);
+        setStatus(state, 'complete');
       } else if (state.failed) {
         setStatus(state, 'static');
       } else {
