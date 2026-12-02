@@ -781,3 +781,89 @@
 .feature-row__media .artwork--profiles { --art-u:calc(2.45082 * var(--slot-u)); }
 .feature-row__media .art-profiles__editing-canvas { left:calc(22 * var(--slot-u)); top:calc(22 * var(--slot-u)); }
 .feature-row__media .art-profiles__audience-menu { left:calc(509.599579 * var(--slot-u)); top:calc(47.299887 * var(--slot-u)); }
+
+/* Scroll depth follows each row, which keeps moving through the document
+ * while its artwork pauses. Background panels drift slowly; foreground cards
+ * move faster. Authored positions, opacity, copy and section rules stay intact. */
+@supports (animation-timeline: view()) and (animation-range: cover 20% cover 80%) {
+  @media (prefers-reduced-motion: no-preference) {
+    .feature-row { view-timeline-name: --feature-artwork; view-timeline-axis: block; }
+    .feature-row__media .artwork { --parallax-strength: 1; }
+    .feature-row__media :is(
+      .art-assistant__editor, .art-assistant__hero-content-everyone,
+      .art-simulate__preview, .art-simulate__publish-actions,
+      .art-collections__job-openings, .art-collections__events, .art-collections__products,
+      .art-forms__submission, .art-forms__add-form, .art-forms__export-csv,
+      .art-analytics__visits, .art-analytics__main-goal, .art-analytics__rewrite-idea,
+      .art-profiles__editing-canvas, .art-profiles__audience-menu
+    ) {
+      --depth-x: 0; --depth-y: 0;
+      animation: artworkDepth 1ms linear both;
+      animation-timeline: --feature-artwork;
+      animation-range: cover 20% cover 80%;
+    }
+    .feature-row__media .art-assistant__editor { --depth-y: -8; }
+    .feature-row__media .art-assistant__hero-content-everyone { --depth-y: 24; }
+    .feature-row__media .art-simulate__preview { --depth-x: -3; --depth-y: -8; }
+    .feature-row__media .art-simulate__publish-actions { --depth-x: 4; --depth-y: -20; }
+    .feature-row__media .art-collections__job-openings { --depth-x: -4; --depth-y: -10; }
+    .feature-row__media .art-collections__events { --depth-x: 4; --depth-y: -6; }
+    .feature-row__media .art-collections__products { --depth-x: 3; --depth-y: 24; }
+    .feature-row__media .art-forms__submission { --depth-x: -3; --depth-y: -8; }
+    .feature-row__media .art-forms__add-form { --depth-x: 6; --depth-y: 22; }
+    .feature-row__media .art-forms__export-csv { --depth-x: 8; --depth-y: 28; }
+    .feature-row__media .art-analytics__visits { --depth-x: -4; --depth-y: -8; }
+    .feature-row__media .art-analytics__main-goal { --depth-x: 6; --depth-y: 20; }
+    .feature-row__media .art-analytics__rewrite-idea { --depth-x: 4; --depth-y: 28; }
+    .feature-row__media .art-profiles__editing-canvas { --depth-x: -2; --depth-y: -8; }
+    .feature-row__media .art-profiles__audience-menu { --depth-x: 5; --depth-y: 24; }
+    @media (max-width: 767px) {
+      .feature-row__media .artwork { --parallax-strength: .5; }
+    }
+  }
+}
+@keyframes artworkDepth {
+  from {
+    transform: translate3d(
+      calc(var(--depth-x) * var(--slot-u) * var(--parallax-strength)),
+      calc(var(--depth-y) * var(--slot-u) * var(--parallax-strength)), 0);
+  }
+  to {
+    transform: translate3d(
+      calc(-1 * var(--depth-x) * var(--slot-u) * var(--parallax-strength)),
+      calc(-1 * var(--depth-y) * var(--slot-u) * var(--parallax-strength)), 0);
+  }
+}
+
+/* Inline glyphs preserve the two authored lines, including kerning and spaces.
+ * The blue selection stays visible; only the letters and caret change. */
+.artwork .art-assistant__character { display:inline; position:relative; white-space:pre; }
+@media (prefers-reduced-motion: no-preference) {
+  .artwork--assistant:is([data-typing-state="ready"], [data-typing-state="typing"], [data-typing-state="paused"]) .art-assistant__character,
+  .artwork--assistant:is([data-typing-state="ready"], [data-typing-state="typing"], [data-typing-state="paused"]) .art-assistant__headline-focus-underline { opacity:0; }
+  .artwork--assistant:is([data-typing-state="typing"], [data-typing-state="paused"]) .art-assistant__character.is-written { opacity:1; }
+  .artwork--assistant[data-typing-state="typing"] .art-assistant__character.is-cursor::after {
+    content:"";
+    position:absolute;
+    right:-.04em;
+    top:.08em;
+    width:.045em;
+    height:.88em;
+    background:currentColor;
+    opacity:1;
+  }
+  .artwork--assistant[data-typing-state="complete"] .art-assistant__headline-focus-underline {
+    animation:assistantTypeHighlight 160ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+}
+@keyframes assistantTypeHighlight { from { opacity:0; } }
+
+/* The canvas remains visible while individual components pop in. Independent
+ * scale leaves each card's authored position and scroll transform untouched. */
+@media (prefers-reduced-motion: no-preference) {
+  .artwork:is([data-entrance-state="ready"], [data-entrance-state="playing"], [data-entrance-state="paused"]) [data-entrance-item] {
+    opacity:0;
+    scale:.9;
+  }
+  .artwork [data-entrance-item].is-revealed { opacity:1; scale:none; }
+}
