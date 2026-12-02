@@ -609,18 +609,97 @@
 
   if (saasLayout) setStep(0);
 
-  /* ── Desplazamiento suave para links internos y pestañas ──
-     Duración según la distancia; se cancela si la persona mueve la rueda o toca la pantalla. */
+  /* ── Desplazamiento suave ──
+     Wheel input and anchor navigation share one cancellable animation loop. */
   const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const smoothWheel = matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine)');
   let glide = 0;
+  let wheelActive = false;
+  let wheelPosition = 0;
+  let wheelTarget = 0;
+  let wheelDirection = 0;
+  let wheelTime = 0;
+  let scrollLimit = 0;
   function cancelGlide() {
     cancelAnimationFrame(glide);
     glide = 0;
+    wheelActive = false;
+    wheelDirection = 0;
     lockProductStep = false;
   }
-  ['wheel', 'touchstart'].forEach(ev => addEventListener(ev, cancelGlide, { passive: true }));
+  function measureScrollLimit() {
+    scrollLimit = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+    if (wheelActive) {
+      wheelTarget = clamp(wheelTarget, 0, scrollLimit);
+      wheelPosition = clamp(wheelPosition, 0, scrollLimit);
+    }
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(measureScrollLimit).observe(document.body);
+  addEventListener('resize', () => { cancelGlide(); measureScrollLimit(); });
+  addEventListener('features:layout', measureScrollLimit);
+  document.fonts.ready.then(measureScrollLimit);
+  measureScrollLimit();
+
+  function nativeWheelTarget(event) {
+    // Leave controls and nested scrolling areas to the browser, including their
+    // boundary chaining. Inspect the event path only on input, never per frame.
+    for (const node of event.composedPath()) {
+      if (node === document.body || node === document.documentElement) break;
+      if (!(node instanceof Element)) continue;
+      if (node.matches('input, textarea, select, [contenteditable], [data-native-scroll], dialog')) return true;
+      if (node.scrollHeight > node.clientHeight + 1
+        && /^(auto|scroll|overlay)$/.test(getComputedStyle(node).overflowY)) return true;
+    }
+    return false;
+  }
+
+  function wheelStep(now) {
+    glide = 0;
+    if (!wheelActive) return;
+    const dt = Math.min(64, Math.max(1, now - wheelTime));
+    wheelTime = now;
+    // A short, frame-rate-independent damping tail, with no perpetual RAF.
+    wheelPosition += (wheelTarget - wheelPosition) * (1 - Math.exp(-dt / 75));
+    if (Math.abs(wheelTarget - wheelPosition) < .5) {
+      scrollTo(0, wheelTarget);
+      cancelGlide();
+      return;
+    }
+    scrollTo(0, wheelPosition);
+    glide = requestAnimationFrame(wheelStep);
+  }
+
+  addEventListener('wheel', event => {
+    const dy = event.deltaY;
+    if (!saasLayout || reduce || !smoothWheel.matches || !event.cancelable || event.defaultPrevented
+      || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey
+      || !Number.isFinite(dy) || !dy || Math.abs(event.deltaX) > Math.abs(dy)
+      || document.documentElement.classList.contains('menu-open') || nativeWheelTarget(event)) {
+      cancelGlide();
+      return;
+    }
+    const delta = dy * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+    const direction = Math.sign(delta);
+    if (!wheelActive || direction !== wheelDirection) {
+      cancelGlide();
+      wheelPosition = wheelTarget = scrollY;
+      wheelTime = performance.now();
+      wheelDirection = direction;
+      wheelActive = true;
+    }
+    wheelTarget = clamp(wheelTarget + delta, 0, scrollLimit);
+    if (Math.abs(wheelTarget - wheelPosition) < .5) {
+      cancelGlide();
+      return;
+    }
+    event.preventDefault();
+    if (!glide) glide = requestAnimationFrame(wheelStep);
+  }, { passive: false });
+  ['touchstart', 'pointerdown', 'blur', 'pagehide'].forEach(ev => addEventListener(ev, cancelGlide, { passive: true }));
+  smoothWheel.addEventListener('change', cancelGlide);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelGlide(); });
   addEventListener('keydown', event => {
-    if (!event.defaultPrevented) cancelGlide();
+    if (wheelActive || !event.defaultPrevented) cancelGlide();
   });
   function glideTo(y, done, keepProductStep = false, instant = false) {
     cancelGlide();

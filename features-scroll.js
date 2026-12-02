@@ -1,4 +1,4 @@
-/* Give each feature a short reading pause using native sticky positioning.
+/* Give each feature a brief reading pause using native sticky positioning.
    Normal wheel, touch and keyboard scrolling remain under the reader's control. */
 (() => {
   const rows = [...document.querySelectorAll('.feature-row')].map(row => ({
@@ -54,7 +54,9 @@
         if (i === 0) navTop = top;
       } else row.style.removeProperty('--feature-reading-line');
       if (fits) {
-        const hold = Math.min(400, Math.max(200, viewport * .45));
+        // A brief settle preserves the reading position without consuming
+        // several wheel gestures before the next module can enter.
+        const hold = Math.round(Math.min(96, Math.max(64, viewport * .07)));
         row.style.setProperty('--feature-track-height', `${height + padding + border + hold}px`);
         row.style.setProperty('--feature-pin-top', `${top}px`);
         row.setAttribute('data-scroll-hold', '');
