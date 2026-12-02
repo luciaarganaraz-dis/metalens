@@ -365,6 +365,74 @@
   const pin    = $('.steps__pin');
   const cards  = $$('.step');
 
+  /* Migration cards enter one at a time. On mobile, wait for each card to
+     become visible instead of spending its entrance below the fold. */
+  if (saasLayout && !reduce && 'IntersectionObserver' in window && Element.prototype.animate) {
+    const migrationCards = $$('.migration .steps--static .step');
+    const visible = new Set();
+    let current = null;
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && entry.intersectionRatio >= .2) visible.add(entry.target);
+        else visible.delete(entry.target);
+        // Finish a departing card so it never blocks a newly visible one.
+        if (!entry.isIntersecting && current?.card === entry.target) completeCurrent();
+      });
+      revealNextCard();
+    }, { root: document, rootMargin: '0px 0px -24px 0px', threshold: [0, .2] });
+
+    function completeCurrent() {
+      if (!current) return;
+      const { card, animation } = current;
+      current = null;
+      card.dataset.stepEntrance = 'complete';
+      card.style.removeProperty('will-change');
+      animation.onfinish = null;
+      animation.cancel();
+      observer.unobserve(card);
+      visible.delete(card);
+    }
+    function finishCards() {
+      completeCurrent();
+      migrationCards.forEach(card => { card.dataset.stepEntrance = 'complete'; });
+      observer.disconnect();
+      motionPreference.removeEventListener('change', onCardPreference);
+    }
+    function onCardPreference() {
+      if (motionPreference.matches) finishCards();
+    }
+    function revealNextCard() {
+      if (current || motionPreference.matches) return;
+      const card = migrationCards.find(item => visible.has(item) && item.dataset.stepEntrance === 'ready');
+      if (!card) {
+        if (migrationCards.every(item => item.dataset.stepEntrance === 'complete')) finishCards();
+        return;
+      }
+      try {
+        card.style.willChange = 'transform, opacity';
+        const animation = card.animate([
+          { opacity: 0, transform: 'translateY(16px) scale(.96)' },
+          { opacity: 1, transform: 'translateY(0) scale(1)' }
+        ], { duration: 320, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'both' });
+        current = { card, animation };
+        card.dataset.stepEntrance = 'playing';
+        animation.onfinish = () => {
+          if (current?.animation !== animation) return;
+          completeCurrent();
+          revealNextCard();
+        };
+      } catch {
+        card.style.removeProperty('will-change');
+        finishCards();
+      }
+    }
+    migrationCards.forEach(card => {
+      card.dataset.stepEntrance = 'ready';
+      observer.observe(card);
+    });
+    motionPreference.addEventListener('change', onCardPreference);
+  }
+
   // Keep the feature index in sync with the section being read.
   const featureLinks = $$('.features__nav a[href^="#"]')
     .map(link => ({ link, row: document.getElementById(link.hash.slice(1)) }))
@@ -424,8 +492,8 @@
       }
     }
 
-    // The SaaS intro and migration cards are static. Skip legacy measurements
-    // and style writes entirely on this layout.
+    // The SaaS layout does not use the legacy pinned card stack. Its entrances
+    // are visibility-triggered, independent of scroll speed.
     if (saasLayout) return;
 
     // intro: palabra por palabra

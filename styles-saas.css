@@ -73,6 +73,9 @@ html.js .site--saas .product::after, .site--saas .product::after { display: none
   display: flex; flex-direction: column; background: var(--sky); color: var(--ink);
   transform: none; transition: none; will-change: auto;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .site--saas .steps .step[data-step-entrance="ready"] { opacity: 0; transform: translateY(16px) scale(.96); }
+}
 .site--saas .step__num { font: 400 calc(18 * var(--u))/calc(24 * var(--u)) var(--sans); }
 .site--saas .step h3 { margin-top: calc(72 * var(--u)); font: 500 calc(24 * var(--u))/calc(30 * var(--u)) var(--sans); letter-spacing: -.005em; text-transform: none; }
 .site--saas .step__body { position: static; width: auto; margin: calc(10 * var(--u)) 0 0; font: 400 calc(16 * var(--u))/calc(23 * var(--u)) var(--sans); }
