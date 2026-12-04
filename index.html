@@ -3,11 +3,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Metalens — A CMS for a more human web</title>
+  <title>Metalens</title>
+  <link rel="icon" href="favicon-32.png?v=2" sizes="32x32" type="image/png" />
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Mako&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Mako&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Geist:wght@400;500;700&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles-b.css?v=35" />
+  <link rel="stylesheet" href="styles-saas.css?v=30" />
+  <link rel="stylesheet" href="styles-artwork.css?v=13" />
   <script>
     /* unidad de escala: 1u = 1px del diseño 1440. Desktop crece con el ancho (siempre ocupa todo el ancho).
        Debajo de 1024 el layout compacto usa px reales (u = 1px). */
@@ -16,6 +21,9 @@
       function setU() {
         var w = r.clientWidth, h = window.innerHeight;
         var u = w >= 1024 ? w / 1440 : 1;   // solo el ancho manda: margen chico de borde a borde, como el diseño
+        /* arriba de 1440 (monitores grandes) se abre un margen lateral de a poco: en 1920 llega a ~190px por lado,
+           el mismo aire que tienen las cards de pricing; el contenido crece mucho menos y los fondos de color ya van a sangre (ver "Fondos a sangre" en el CSS) */
+        if (w > 1440) u = (w - 2 * .396 * (w - 1440)) / 1440;
         r.style.setProperty('--u', u + 'px');
       }
       setU();
@@ -24,39 +32,94 @@
     })();
   </script>
 </head>
-<body>
+<body class="site--saas">
 
 
   <!-- 1 · HERO -->
   <header class="hero">
     <nav class="nav">
-      <a href="#" class="nav__logo" aria-label="Metalens"><img src="assets/logo.svg" alt="Metalens" width="212" height="24" /></a>
-      <div class="nav__links">
+      <a href="#" class="nav__logo" aria-label="Metalens">
+      <svg class="nav__logo-svg" viewBox="0 0 212 24" width="212" height="24" fill="none" aria-hidden="true">
+        <path class="lg lg-r" d="M25.4662 3.35779C26.404 3.35779 27.1467 3.65372 27.6965 4.24797C28.2451 4.84102 28.52 5.67129 28.52 6.73878L28.52 17.2737C28.52 18.3412 28.2405 19.1714 27.6791 19.7645C27.119 20.3575 26.3809 20.6535 25.4662 20.6535L22.2762 20.6535L22.2762 23.9997L25.3981 23.9997C26.2447 23.9997 26.9307 23.8811 27.4562 23.6439C27.9829 23.4067 28.5315 22.9909 29.1032 22.3979L30.7837 20.5828C31.2873 20.0365 31.613 19.4973 31.762 18.9642C31.9109 18.4298 31.9849 17.6774 31.9849 16.7046L31.9849 7.27192C31.9849 6.32304 31.9109 5.58143 31.762 5.04829C31.613 4.51394 31.2873 3.97481 30.7837 3.42968L29.1032 1.61459C28.5315 0.997577 27.9887 0.575853 27.4736 0.351812C26.9584 0.126571 26.2678 0.0139518 25.3981 0.0139517L22.2762 0.0139514L22.2762 3.35899L25.4662 3.35899L25.4662 3.35779Z" fill="#C9DAFE"/>
+        <path class="lg lg-l" d="M6.51865 20.6557C5.58081 20.6557 4.83817 20.3597 4.2884 19.7655C3.73979 19.1724 3.46491 18.3422 3.46491 17.2747L3.46491 6.73979C3.46491 5.6723 3.74441 4.84203 4.30573 4.24898C4.86589 3.65593 5.60391 3.36 6.51865 3.36L9.70868 3.36V0.0137634L6.58679 0.0137634C5.7402 0.0137634 5.05415 0.132373 4.52864 0.369593C4.00197 0.606813 3.45336 1.02255 2.88165 1.6156L1.20117 3.43069C0.697602 3.97701 0.3719 4.51615 0.222909 5.04929C0.0739181 5.58364 0 6.33603 0 7.30887L2.67956e-07 16.7415C2.67956e-07 17.6904 0.0739184 18.432 0.222909 18.9652C0.371901 19.4995 0.697602 20.0387 1.20117 20.5838L2.88165 22.3989C3.45336 23.0159 3.9962 23.4376 4.51131 23.6617C5.02643 23.8869 5.7171 23.9995 6.58679 23.9995H9.70868L9.70868 20.6545H6.51865V20.6557Z" fill="#C9DAFE"/>
+        <path class="lg lg-p" d="M23.9841 11.2164L18.5284 11.0991C17.759 11.0991 17.1352 10.4016 17.1352 9.54116L17.0303 3.44038L15.5183 3.44038L15.4133 9.54116C15.4133 10.4016 14.7896 11.0991 14.0202 11.0991L8.56445 11.2164V12.797L14.0202 12.9144C14.7896 12.9144 15.4133 13.6119 15.4133 14.4723L15.5183 20.5731H17.0303L17.1352 14.4723C17.1352 13.6119 17.759 12.9144 18.5284 12.9144L23.9841 12.797V11.2164Z" fill="#C9DAFE"/>
+        <path class="lg lg-ch" style="--i:0" d="M44.0638 4.90867C44.2457 4.36314 44.6094 3.79557 45.1549 3.20485L46.8588 1.43271C47.3812 0.887176 47.8925 0.512468 48.3929 0.307481C48.8921 0.102494 49.5291 0.00110232 50.3017 0.00110232H53.1308C53.9937 0.00110232 54.6814 0.114617 55.1928 0.341646C55.7042 0.568674 56.1979 0.978648 56.6751 1.56826L58.1067 3.30625L59.47 1.56826C59.9241 1.00069 60.4244 0.596226 60.97 0.358177C61.5155 0.120127 62.1966 0 63.0154 0H65.8445C66.6402 0 67.2817 0.102494 67.771 0.306379C68.2592 0.511366 68.7651 0.886074 69.2875 1.4316L70.9924 3.20375C71.5379 3.79447 71.8961 4.36314 72.0658 4.90757C72.2367 5.4531 72.3215 6.18047 72.3215 7.08859V23.8601H68.8786V6.54416C68.8786 5.52143 68.6064 4.7092 68.0608 4.10746C67.5153 3.50572 66.8 3.20375 65.9128 3.20375H62.7091C61.7315 3.20375 60.9986 3.48809 60.5104 4.05566C60.0211 4.62434 59.7775 5.43106 59.7775 6.47583V23.8601H56.3346V6.47693C56.3346 5.43216 56.0899 4.62544 55.6017 4.05676C55.1123 3.48919 54.3916 3.20485 53.4372 3.20485H50.2334C49.3473 3.20485 48.6254 3.51123 48.0689 4.12509C47.5112 4.73895 47.2335 5.54567 47.2335 6.54526V23.8612H43.7905V7.08969C43.7905 6.18047 43.8809 5.4531 44.0627 4.90867H44.0638Z" fill="#C9DAFE"/>
+        <path class="lg lg-ch" style="--i:1" d="M80.9372 23.5724C80.4027 23.3796 79.8296 23.0104 79.2158 22.4648L77.7158 21.0674C77.1923 20.6133 76.8297 20.1295 76.6247 19.6182C76.4197 19.1068 76.3184 18.5106 76.3184 17.8284V6.0339C76.3184 5.35171 76.4264 4.75548 76.6424 4.24412C76.8584 3.73275 77.2166 3.23902 77.7158 2.76071L79.2158 1.39744C79.8065 0.851909 80.3686 0.482712 80.9031 0.289848C81.4365 0.0969833 82.101 0 82.8968 0H92.5775V3.20375H82.5904C81.6811 3.20375 80.9769 3.43739 80.4766 3.90247C79.9762 4.36865 79.7271 4.98802 79.7271 5.76058V8.55546C79.7271 9.14617 79.8351 9.54954 80.0511 9.76554C80.2672 9.98155 80.6474 10.0896 81.1929 10.0896H91.3851V13.0553H81.1929C80.6474 13.0553 80.2727 13.1577 80.0677 13.3616C79.8627 13.5666 79.7613 13.9755 79.7613 14.5883V18.0312C79.7613 18.8489 80.028 19.4859 80.5625 19.94C81.0959 20.3951 81.841 20.6221 82.7954 20.6221H92.5786V23.8601H82.932C82.1363 23.8601 81.4717 23.7631 80.9383 23.5702L80.9372 23.5724Z" fill="#C9DAFE"/>
+        <path class="lg lg-ch" style="--i:2" d="M101.491 3.66332C101.138 3.35694 100.587 3.20375 99.8375 3.20375H94.2808V0H113.097V3.20375H107.54C106.791 3.20375 106.238 3.35694 105.887 3.66332C105.534 3.9697 105.359 4.44249 105.359 5.07839V23.8601H102.019V5.07729C102.019 4.44139 101.842 3.9697 101.491 3.66222V3.66332Z" fill="#C9DAFE"/>
+        <path class="lg lg-ch" style="--i:3" d="M115.561 4.82271C115.709 4.31134 116.033 3.79447 116.533 3.27208L118.204 1.5341C118.771 0.966526 119.317 0.568674 119.84 0.340543C120.363 0.113514 121.045 0 121.886 0H126.829C127.692 0 128.379 0.108004 128.891 0.324012C129.402 0.54002 129.93 0.943382 130.476 1.5341L132.181 3.27208C132.68 3.77243 132.998 4.28379 133.135 4.80618C133.272 5.32967 133.34 6.05594 133.34 6.9872V23.8601H129.931V18.1678C129.931 17.6223 129.784 17.2024 129.488 16.907C129.193 16.6117 128.772 16.464 128.227 16.464H120.49C119.944 16.464 119.523 16.6117 119.229 16.907C118.933 17.2024 118.786 17.6234 118.786 18.1678V23.8601H115.343V6.9883C115.343 6.05704 115.417 5.33518 115.564 4.82381L115.561 4.82271ZM129.486 13.0553C129.781 12.7599 129.929 12.3389 129.929 11.7945V6.44277C129.929 5.42004 129.645 4.62544 129.077 4.05676C128.508 3.48919 127.77 3.20485 126.862 3.20485H121.816C120.907 3.20485 120.174 3.48919 119.618 4.05676C119.061 4.62544 118.782 5.42004 118.782 6.44277V11.7945C118.782 12.34 118.93 12.761 119.225 13.0553C119.521 13.3506 119.942 13.4983 120.486 13.4983H128.224C128.77 13.4983 129.189 13.3506 129.485 13.0553H129.486Z" fill="#C9DAFE"/>
+        <path class="lg lg-ch" style="--i:4" d="M142.192 23.5537C141.634 23.3487 141.038 22.9398 140.402 22.3271L138.868 20.8613C138.323 20.3389 137.948 19.8099 137.743 19.2765C137.538 18.7431 137.437 18.1006 137.437 17.3501V0H140.879V17.6234C140.879 18.5326 141.169 19.2655 141.749 19.822C142.329 20.3797 143.118 20.6574 144.119 20.6574H151.345V23.8612H144.459C143.505 23.8612 142.749 23.7587 142.192 23.5548V23.5537Z" fill="#C9DAFE"/>
+        <path class="lg lg-ch" style="--i:5" d="M158.575 23.5724C158.041 23.3796 157.468 23.0104 156.854 22.4648L155.354 21.0674C154.83 20.6133 154.468 20.1295 154.263 19.6182C154.058 19.1068 153.957 18.5106 153.957 17.8284V6.0339C153.957 5.35171 154.065 4.75548 154.281 4.24412C154.497 3.73275 154.855 3.23902 155.354 2.76071L156.854 1.39744C157.445 0.851909 158.007 0.482712 158.541 0.289848C159.075 0.0969833 159.739 0 160.535 0H170.216V3.20375H160.229C159.319 3.20375 158.615 3.43739 158.115 3.90247C157.614 4.36865 157.365 4.98802 157.365 5.76058V8.55546C157.365 9.14617 157.473 9.54954 157.689 9.76554C157.905 9.98155 158.286 10.0896 158.831 10.0896H169.023V13.0553H158.831C158.286 13.0553 157.911 13.1577 157.706 13.3616C157.501 13.5666 157.399 13.9755 157.399 14.5883V18.0312C157.399 18.8489 157.666 19.4859 158.201 19.94C158.734 20.3951 159.479 20.6221 160.434 20.6221H170.217V23.8601H160.57C159.774 23.8601 159.11 23.7631 158.577 23.5702L158.575 23.5724Z" fill="#C9DAFE"/>
+        <path class="lg lg-ch" style="--i:6" d="M173.601 0H184.952C185.77 0 186.424 0.0969833 186.912 0.289848C187.4 0.482712 187.883 0.864032 188.361 1.4316L190.168 3.5454C190.667 4.13611 191.003 4.66511 191.173 5.13019C191.343 5.59637 191.428 6.24991 191.428 7.09079V23.8623H187.985V6.54416C187.985 5.54457 187.707 4.73785 187.15 4.12399C186.592 3.51013 185.872 3.20375 184.985 3.20375H178.917C178.235 3.20375 177.752 3.37457 177.468 3.71512C177.184 4.05566 177.042 4.61331 177.042 5.38587V23.8612H173.599V0H173.601Z" fill="#C9DAFE"/>
+        <path class="lg lg-ch" style="--i:7" d="M194.425 20.6563H206.049C206.731 20.6563 207.225 20.5086 207.531 20.2133C207.837 19.9179 207.992 19.4517 207.992 18.8158V16.5323C207.992 16.0331 207.889 15.6242 207.685 15.3057C207.48 14.9883 207.151 14.7381 206.697 14.5563L195.993 10.4312C195.425 10.2042 195.022 9.92535 194.783 9.59582C194.544 9.2663 194.425 8.82878 194.425 8.28325V5.21505C194.425 4.62433 194.51 4.13611 194.681 3.74928C194.851 3.36355 195.141 2.95468 195.55 2.52266L196.777 1.22772C197.186 0.795703 197.612 0.483814 198.055 0.289848C198.498 0.0969833 199.049 0 199.708 0H211.161V3.20375H199.741C199.173 3.20375 198.73 3.35143 198.412 3.64679C198.094 3.94215 197.935 4.38518 197.935 4.9759V6.8847C197.935 7.22525 198.02 7.49856 198.191 7.70245C198.362 7.90633 198.639 8.07716 199.026 8.21381L210.002 12.4403C210.547 12.6673 210.933 12.9638 211.161 13.3264C211.388 13.6901 211.502 14.1904 211.502 14.8263V18.5073C211.502 19.1443 211.423 19.6611 211.263 20.0579C211.104 20.4557 210.808 20.8822 210.377 21.3363L209.15 22.6312C208.741 23.0864 208.315 23.4038 207.872 23.5856C207.429 23.7675 206.832 23.8579 206.082 23.8579H194.424V20.6541L194.425 20.6563Z" fill="#C9DAFE"/>
+      </svg>
+      </a>
+      <button class="nav__toggle" type="button" aria-label="Open menu" aria-controls="main-navigation" aria-expanded="false">
+        <span class="nav__bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <div class="nav__links" id="main-navigation">
         <a href="#product">Product</a>
         <a href="#migration">Free migration</a>
         <a href="#demo" class="btn btn--lime">Book a demo</a>
       </div>
     </nav>
 
-    <img class="hero__sparkle" src="assets/sparkle.svg" alt="" width="40" height="44" />
+    <img class="hero__sparkle" src="assets/saas/sparkle.svg" alt="" width="40" height="44" />
     <p class="hero__kicker">A CMS FOR A<br />MORE HUMAN WEB</p>
 
     <h1 class="hero__title">
       <span class="hero__make">Make</span>
-      <img class="hero__br hero__br--l" src="assets/bracket-l.svg" alt="" />
+      <img class="hero__br hero__br--l" src="assets/saas/bracket-l.svg" alt="" />
       <span class="hero__every">every</span>
-      <img class="hero__br hero__br--r" src="assets/bracket-r.svg" alt="" />
-      <span class="hero__line2">visit mean more</span>
+      <img class="hero__br hero__br--r" src="assets/saas/bracket-r.svg" alt="" />
+      <span class="hero__line2">visit<br class="hero__mobile-break" /> mean<br class="hero__mobile-break" /> more</span>
     </h1>
+    <p class="hero__lead">Bring your ideas to life on a website that speaks to each audience.<br /> Metalens puts editing, personalization and publishing in your team's hands.</p>
   </header>
+
+  <!-- 4 · PRODUCT -->
+  <section class="product product--compact" id="product">
+    <div class="product__pin">
+      <div class="product__stage" id="product-demo" role="tabpanel" aria-labelledby="demo-edit">
+        <button class="product__loop" type="button" aria-pressed="false"
+          aria-label="Play or pause. Live editing demo: change the headline and description directly on the page.">
+          <picture>
+            <source media="(max-width: 767px), (max-width: 1023px) and (pointer: coarse)"
+              srcset="assets/demos/live-editing-dark-mobile.jpg?v=6" />
+            <img class="product__cover" src="assets/demos/live-editing-dark.jpg?v=6"
+              width="3840" height="2084" alt="" />
+          </picture>
+          <video class="product__video" src="assets/demos/live-editing-dark.mp4?v=7"
+            width="3840" height="2084" muted playsinline loop preload="none" aria-hidden="true"></video>
+        </button>
+      </div>
+      <div class="product__tabs" role="tablist" aria-label="Product features">
+        <button class="ptab ptab--lime is-on" type="button" role="tab" id="demo-edit" aria-selected="true" aria-controls="product-demo" data-step="0"
+          data-demo="live-editing-dark" data-demo-mobile="live-editing-dark-mobile"
+          data-description="Live editing demo: change the headline and description directly on the page.">
+          <span class="ptab__num">01</span>
+          <span class="ptab__txt">See it, change it.</span>
+          <i class="ptab__dot"></i>
+        </button>
+        <button class="ptab ptab--sky" type="button" role="tab" id="demo-audience" aria-selected="false" aria-controls="product-demo" tabindex="-1" data-step="1"
+          data-demo="horizon-university-dark" data-demo-mobile="horizon-university-dark-mobile"
+          data-description="Horizon University demo: switch audiences to see each version of the headline, image, and call to action.">
+          <span class="ptab__num">02</span>
+          <span class="ptab__txt">One site. Different audiences.</span>
+          <i class="ptab__dot"></i>
+        </button>
+        <button class="ptab ptab--dark" type="button" role="tab" id="demo-analytics" aria-selected="false" aria-controls="product-demo" tabindex="-1" data-step="2"
+          data-demo="analytics-dark" data-demo-mobile="analytics-dark-mobile"
+          data-description="Analytics demo: change the date range, inspect a point in the chart, and scroll through the Visits tab.">
+          <span class="ptab__num">03</span>
+          <span class="ptab__txt">Move forward. Stay in control.</span>
+          <i class="ptab__dot"></i>
+        </button>
+      </div>
+    </div>
+  </section>
 
   <!-- 2 · INTRO -->
   <section class="intro" id="intro">
-    <div class="tag">
-      <img src="assets/tag-l.svg" alt="" />
-      <p>Built for marketing,<br />careers and content teams.</p>
-      <img src="assets/tag-r.svg" alt="" />
-    </div>
     <p class="intro__text">
       <span class="dim">Bring your ideas to life on a website that</span>
       <span class="hl">speaks to each audience.</span>
@@ -64,119 +127,656 @@
     </p>
   </section>
 
-  <!-- 3 · PERSON -->
-  <section class="person">
-    <div class="person__left">
-      <p class="label-mako">Created by you.<br />Experienced by people.</p>
-      <h2 class="display-80">There’s a person<br />behind every visit</h2>
-    </div>
-    <div class="person__right">
-      <img src="assets/star-dark.svg" alt="" width="40" height="40" />
-      <div class="person__copy">
-        <p>A future teammate. A customer with a question. Someone ready for their next step.</p>
-        <p>Give each audience a way forward that feels relevant to them.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4 · PRODUCT -->
-  <section class="product" id="product">
-    <div class="product__pin">
-      <div class="product__stage">
-        <img class="product__editor" src="assets/editor@2x.png" alt="Metalens editor" width="1306" height="713" />
-      </div>
-      <div class="product__tabs" role="tablist">
-        <button class="ptab ptab--lime is-on" role="tab" data-step="0">
-          <span class="ptab__num">01</span>
-          <span class="ptab__txt">Move Forward. <br />Stay In Control.</span>
-          <i class="ptab__dot"></i>
-        </button>
-        <button class="ptab ptab--sky" role="tab" data-step="1">
-          <span class="ptab__num">02</span>
-          <span class="ptab__txt">One Site. <br />Different Audiences.</span>
-          <i class="ptab__dot"></i>
-        </button>
-        <button class="ptab ptab--dark" role="tab" data-step="2">
-          <span class="ptab__num">03</span>
-          <span class="ptab__txt">See It, <br />Change It.</span>
-          <i class="ptab__dot"></i>
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5 · MIGRATION -->
-  <section class="migration" id="migration">
-    <h2 class="display-166">Make room for<br /><span class="kw">what's</span> next</h2>
-    <p class="migration__lead">Focus on what you want to create next. Bring your site to Metalens with a free migration, with scope and timing agreed together.</p>
-
-    <div class="steps">
+  <!-- FREE MIGRATION -->
+  <section class="migration" id="migration" aria-labelledby="migration-title">
+    <h2 class="display-80" id="migration-title">Make room for<br />what’s next.</h2>
+    <p class="migration__lead">Bring your site to Metalens with a free migration, with scope and timing agreed together.</p>
+    <div class="steps steps--static">
       <div class="steps__pin">
         <article class="step step--1">
-          <div class="step__head"><span class="step__num">01</span><h3>Show us<br />your site.</h3></div>
-          <i class="step__plus"></i>
-          <p class="step__body">Walk us through your content and how your team works.</p>
+          <span class="step__num">01</span>
+          <h3>Show us your site.</h3>
+          <p class="step__body">Tell us what you have today: pages, content and the people who edit it.</p>
         </article>
         <article class="step step--2">
-          <div class="step__head"><span class="step__num">02</span><h3>Plan the<br />move together.</h3></div>
-          <i class="step__plus"></i>
-          <p class="step__body">Agree on the migration scope, timing and subscription.</p>
+          <span class="step__num">02</span>
+          <h3>Plan the move together.</h3>
+          <p class="step__body">We agree on scope and timing before anything changes.</p>
         </article>
         <article class="step step--3">
-          <div class="step__head"><span class="step__num">03</span><h3>Make yourself<br />at home.</h3></div>
-          <i class="step__plus"></i>
+          <span class="step__num">03</span>
+          <h3>Make yourself at home.</h3>
           <p class="step__body">Review your site in Metalens and start working with your content.</p>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- 6 · FAQ -->
-  <section class="faq">
+  <section class="person" id="person" aria-labelledby="person-title">
+    <p class="person__eyebrow">Created by you. Experienced by people.</p>
+    <h2 class="person__statement" id="person-title">There’s a person behind every visit. <span>A future teammate. A customer with a question. Someone ready for their next step. Give each audience a way forward that feels relevant to them.</span></h2>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features" aria-labelledby="feats-title">
+    <div class="features__intro">
+      <h2 class="display-80" id="feats-title">Built for the way<br /> your team works</h2>
+      <p>Everything you need to edit,<br aria-hidden="true" /> tailor and publish your site, in<br aria-hidden="true" /> one place.</p>
+    </div>
+    <div class="features__layout">
+      <nav class="features__nav" aria-label="Explore features">
+        <ol>
+          <li><a href="#feature-assistant"><span>01</span>Assistant</a></li>
+          <li><a href="#feature-simulate"><span>02</span>Simulate</a></li>
+          <li><a href="#feature-collections"><span>03</span>Collections</a></li>
+          <li><a href="#feature-forms"><span>04</span>Forms</a></li>
+          <li><a href="#feature-analytics"><span>05</span>Analytics</a></li>
+          <li><a href="#feature-profiles"><span>06</span>User profiles</a></li>
+        </ol>
+      </nav>
+      <div class="features__list">
+        <article class="feature-row" id="feature-assistant" aria-labelledby="feature-title-assistant">
+          <div class="feature-row__content">
+          <h3 class="feature-row__title" id="feature-title-assistant"><span class="feature-row__num">01</span> <span class="feature-row__label">Assistant</span></h3>
+          <div class="feature-row__copy">
+            <p>Get help writing, editing and organizing content, right where you work.</p>
+          </div>
+          <div class="feature-row__media"><div class="artwork artwork--assistant" data-artwork="assistant" aria-hidden="true"><div class="artwork__scene">
+<div class="art-assistant__editor" data-layer="editor" data-figma-node="1007:5725">
+  <div class="art-assistant__toolbar" data-layer="toolbar" data-figma-node="1007:5726">
+    <div class="art-assistant__divider" data-layer="divider" data-figma-node="1007:5727"></div>
+    <div class="art-assistant__page-selector" data-layer="page-selector" data-figma-node="1007:5728"></div>
+    <div class="art-assistant__width-selector" data-layer="width-selector" data-figma-node="1007:5729"></div>
+    <div class="art-assistant__desktop-selected" data-layer="desktop-selected" data-figma-node="1007:5730"></div>
+    <div class="art-assistant__audience-selector" data-layer="audience-selector" data-figma-node="1007:5731"></div>
+    <p class="art-assistant__home" data-layer="home" data-figma-node="1007:5732">Home</p>
+    <p class="art-assistant__everyone" data-layer="everyone" data-figma-node="1007:5733">Everyone</p>
+    <div class="art-assistant__home-2" data-layer="home-2" data-figma-node="1007:5734">
+      <img class="art-assistant__icon" data-layer="icon" alt="" src="assets/saas/layers/c7d06.svg" draggable="false" />
+    </div>
+    <div class="art-assistant__page-selector-chevron" data-layer="page-selector-chevron" data-figma-node="1007:5736">
+      <img class="art-assistant__icon-2" data-layer="icon-2" alt="" src="assets/saas/layers/0b5b4.svg" draggable="false" />
+    </div>
+    <div class="art-assistant__desktop" data-layer="desktop" data-figma-node="1007:5738">
+      <img class="art-assistant__icon-3" data-layer="icon-3" alt="" src="assets/saas/layers/7c66a.svg" draggable="false" />
+    </div>
+    <div class="art-assistant__tablet" data-layer="tablet" data-figma-node="1007:5740">
+      <img class="art-assistant__icon-4" data-layer="icon-4" alt="" src="assets/saas/layers/ff5cf.svg" draggable="false" />
+    </div>
+    <div class="art-assistant__phone" data-layer="phone" data-figma-node="1007:5742">
+      <img class="art-assistant__icon-5" data-layer="icon-5" alt="" src="assets/saas/layers/9ff1d.svg" draggable="false" />
+    </div>
+    <div class="art-assistant__audience" data-layer="audience" data-figma-node="1007:5744">
+      <img class="art-assistant__icon-6" data-layer="icon-6" alt="" src="assets/saas/layers/a9027.svg" draggable="false" />
+    </div>
+    <div class="art-assistant__audience-selector-chevron" data-layer="audience-selector-chevron" data-figma-node="1007:5746">
+      <img class="art-assistant__icon-7" data-layer="icon-7" alt="" src="assets/saas/layers/1a9c0.svg" draggable="false" />
+    </div>
+  </div>
+  <div class="art-assistant__hero" data-layer="hero" data-figma-node="1007:5748">
+    <div class="art-assistant__horizon-photograph-everyone" data-layer="horizon-photograph-everyone" data-figma-node="1007:5749">
+      <img class="art-assistant__icon-8" data-layer="icon-8" alt="" src="assets/saas/layers/a40b0.png" draggable="false" />
+    </div>
+    <div class="art-assistant__photo-contrast-gradient" data-layer="photo-contrast-gradient" data-figma-node="1007:5750"></div>
+    <div class="art-assistant__horizon-site-navigation" data-layer="horizon-site-navigation" data-figma-node="1007:5751">
+      <div class="art-assistant__horizon-university-logo" data-layer="horizon-university-logo" data-figma-node="1007:5752">
+        <div class="art-assistant__horizon-university-logo-artwork" data-layer="horizon-university-logo-artwork" data-figma-node="1007:5753">
+          <img class="art-assistant__icon-9" data-layer="icon-9" alt="" src="assets/saas/layers/1fcfa.png" draggable="false" />
+        </div>
+      </div>
+      <div class="art-assistant__layer" data-layer="layer" data-figma-node="1007:5754">
+        <p class="art-assistant__degrees" data-layer="degrees" data-figma-node="1007:5755">DEGREES</p>
+        <p class="art-assistant__courses" data-layer="courses" data-figma-node="1007:5756">COURSES</p>
+        <p class="art-assistant__internships" data-layer="internships" data-figma-node="1007:5757">INTERNSHIPS</p>
+      </div>
+      <div class="art-assistant__explore-degrees-navigation" data-layer="explore-degrees-navigation" data-figma-node="1007:5758">
+        <div class="art-assistant__accent-fill" data-layer="accent-fill" data-figma-node="1007:5759"></div>
+        <p class="art-assistant__explore-degrees" data-layer="explore-degrees" data-figma-node="1007:5760">EXPLORE DEGREES</p>
+      </div>
+    </div>
+    <div class="art-assistant__hero-content-everyone" data-layer="hero-content-everyone" data-figma-node="1007:5762">
+      <div class="art-assistant__selection" data-layer="selection" data-figma-node="1007:5763">
+        <div class="art-assistant__first-line-selected" data-layer="first-line-selected" data-figma-node="1007:5764"></div>
+        <div class="art-assistant__second-line-selected" data-layer="second-line-selected" data-figma-node="1007:5765"></div>
+      </div>
+      <div class="art-assistant__headline" data-layer="headline" data-figma-node="1007:5766">
+        <p class="art-assistant__make-a-future-out" data-layer="make-a-future-out">Make a future out</p>
+        <p class="art-assistant__of-what-you-love" data-layer="of-what-you-love">of what you love</p>
+      </div>
+      <div class="art-assistant__layer-2" data-layer="layer-2" data-figma-node="1007:5767">
+        <p class="art-assistant__explore-degrees-that-turn-your-interests" data-layer="explore-degrees-that-turn-your-interests">Explore degrees that turn your interests</p>
+        <p class="art-assistant__into-real-possibilities" data-layer="into-real-possibilities">into real possibilities.</p>
+      </div>
+      <div class="art-assistant__hero-call-to-action" data-layer="hero-call-to-action" data-figma-node="1007:5768">
+        <div class="art-assistant__accent-fill-2" data-layer="accent-fill-2" data-figma-node="I1007:5768;944:720"></div>
+        <p class="art-assistant__explore-degrees-2" data-layer="explore-degrees-2" data-figma-node="I1007:5768;944:721">EXPLORE DEGREES</p>
+      </div>
+      <div class="art-assistant__headline-focus-underline" data-layer="headline-focus-underline" data-figma-node="1007:5769"></div>
+    </div>
+    <div class="art-assistant__selected-hero-section-border" data-layer="selected-hero-section-border" data-figma-node="1007:5770"></div>
+  </div>
+</div>
+</div></div></div>
+          </div>
+        </article>
+        <article class="feature-row" id="feature-simulate" aria-labelledby="feature-title-simulate">
+          <div class="feature-row__content">
+          <h3 class="feature-row__title" id="feature-title-simulate"><span class="feature-row__num">02</span> <span class="feature-row__label">Simulate</span></h3>
+          <div class="feature-row__copy">
+            <p>Preview your site as each audience will see it, before anything goes live.</p>
+          </div>
+          <div class="feature-row__media"><div class="artwork artwork--simulate" data-artwork="simulate" aria-hidden="true"><div class="artwork__scene">
+<div class="art-simulate__layer" data-layer="layer" data-figma-node="1000:5085">
+  <div class="art-simulate__publish-actions" data-layer="publish-actions" data-figma-node="1000:5086">
+    <div class="art-simulate__share-preview" data-layer="share-preview" data-figma-node="1000:5087">
+      <div class="art-simulate__layer-2" data-layer="layer-2" data-figma-node="1000:5088">
+        <div class="art-simulate__share-link" data-layer="share-link" data-figma-node="1000:5089">
+          <img class="art-simulate__icon" data-layer="icon" alt="" src="assets/saas/layers/e2e57.svg" draggable="false" />
+        </div>
+        <p class="art-simulate__share-preview-2" data-layer="share-preview-2" data-figma-node="1000:5091">Share preview</p>
+      </div>
+    </div>
+    <div class="art-simulate__discard-all" data-layer="discard-all" data-figma-node="1000:5092">
+      <p class="art-simulate__discard-all-2" data-layer="discard-all-2" data-figma-node="1000:5093">Discard all</p>
+    </div>
+    <div class="art-simulate__publish" data-layer="publish" data-figma-node="1000:5094">
+      <p class="art-simulate__publish-2" data-layer="publish-2" data-figma-node="1000:5095">Publish</p>
+    </div>
+  </div>
+  <div class="art-simulate__preview" data-layer="preview" data-figma-node="1000:5096">
+    <div class="art-simulate__comparison" data-layer="comparison" data-figma-node="1000:5097">
+      <div class="art-simulate__before" data-layer="before" data-figma-node="1000:5098">
+        <p class="art-simulate__before-2" data-layer="before-2" data-figma-node="1000:5099">BEFORE</p>
+        <div class="art-simulate__changed-text-highlight" data-layer="changed-text-highlight" data-figma-node="1000:5100"></div>
+        <p class="art-simulate__tools-for-small-workshops" data-layer="tools-for-small-workshops" data-figma-node="1000:5101">Tools for small workshops</p>
+      </div>
+      <div class="art-simulate__after" data-layer="after" data-figma-node="1000:5102">
+        <div class="art-simulate__added-text-surface" data-layer="added-text-surface" data-figma-node="1000:5103"></div>
+        <p class="art-simulate__after-2" data-layer="after-2" data-figma-node="1000:5104">AFTER</p>
+        <div class="art-simulate__changed-text-highlight-2" data-layer="changed-text-highlight-2" data-figma-node="1000:5105"></div>
+        <p class="art-simulate__better-tools-better-work" data-layer="better-tools-better-work" data-figma-node="1000:5106">Better tools. Better work.</p>
+      </div>
+    </div>
+    <div class="art-simulate__before-and-after-preview" data-layer="before-and-after-preview" data-figma-node="1000:5107">
+      <div class="art-simulate__toolbar-divider" data-layer="toolbar-divider" data-figma-node="1000:5108"></div>
+      <div class="art-simulate__browser-dot-1" data-layer="browser-dot-1" data-figma-node="1000:5109">
+        <img class="art-simulate__icon-2" data-layer="icon-2" alt="" src="assets/saas/layers/18a1a.svg" draggable="false" />
+      </div>
+      <div class="art-simulate__browser-dot-2" data-layer="browser-dot-2" data-figma-node="1000:5110">
+        <img class="art-simulate__icon-3" data-layer="icon-3" alt="" src="assets/saas/layers/18a1a.svg" draggable="false" />
+      </div>
+      <div class="art-simulate__browser-dot-3" data-layer="browser-dot-3" data-figma-node="1000:5111">
+        <img class="art-simulate__icon-4" data-layer="icon-4" alt="" src="assets/saas/layers/18a1a.svg" draggable="false" />
+      </div>
+      <p class="art-simulate__home" data-layer="home" data-figma-node="1000:5112">Home</p>
+      <p class="art-simulate__hero" data-layer="hero" data-figma-node="1000:5113">Hero</p>
+      <div class="art-simulate__comparison-switcher" data-layer="comparison-switcher" data-figma-node="1000:5114"></div>
+      <div class="art-simulate__after-selected" data-layer="after-selected" data-figma-node="1000:5115"></div>
+      <p class="art-simulate__before-3" data-layer="before-3" data-figma-node="1000:5116">Before</p>
+      <p class="art-simulate__after-3" data-layer="after-3" data-figma-node="1000:5117">After</p>
+      <div class="art-simulate__open-preview-in-browser" data-layer="open-preview-in-browser" data-figma-node="1000:5118">
+        <img class="art-simulate__icon-5" data-layer="icon-5" alt="" src="assets/saas/layers/b4454.svg" draggable="false" />
+      </div>
+      <div class="art-simulate__workit-home-draft-preview" data-layer="workit-home-draft-preview" data-figma-node="1000:5120">
+        <div class="art-simulate__original-workshop-photograph" data-layer="original-workshop-photograph" data-figma-node="1000:5121">
+          <img class="art-simulate__icon-6" data-layer="icon-6" alt="" src="assets/saas/layers/4d83d.png" draggable="false" />
+        </div>
+        <div class="art-simulate__photo-shade" data-layer="photo-shade" data-figma-node="1000:5122"></div>
+        <p class="art-simulate__workit" data-layer="workit" data-figma-node="1000:5123">WORKIT</p>
+        <p class="art-simulate__tools" data-layer="tools" data-figma-node="1000:5124">TOOLS</p>
+        <p class="art-simulate__guides" data-layer="guides" data-figma-node="1000:5125">GUIDES</p>
+        <p class="art-simulate__support" data-layer="support" data-figma-node="1000:5126">SUPPORT</p>
+        <p class="art-simulate__jobs" data-layer="jobs" data-figma-node="1000:5127">JOBS</p>
+        <div class="art-simulate__get-started" data-layer="get-started" data-figma-node="1000:5128">
+          <p class="art-simulate__get-started-2" data-layer="get-started-2" data-figma-node="1000:5129">GET STARTED</p>
+        </div>
+        <div class="art-simulate__changed-headline-outline" data-layer="changed-headline-outline" data-figma-node="1000:5130"></div>
+        <div class="art-simulate__changed-headline-outline-continuation" data-layer="changed-headline-outline-continuation" data-figma-node="1000:5131"></div>
+        <p class="art-simulate__better-tools-better" data-layer="better-tools-better" data-figma-node="1000:5132">Better tools. Better</p>
+        <p class="art-simulate__work" data-layer="work" data-figma-node="1000:5133">work.</p>
+        <p class="art-simulate__hand-tools-and-workbenches-made-for-everyday-craft" data-layer="hand-tools-and-workbenches-made-for-everyday-craft" data-figma-node="1000:5134">Hand tools and workbenches made for everyday craft.</p>
+        <div class="art-simulate__explore-our-tools" data-layer="explore-our-tools" data-figma-node="1000:5135">
+          <p class="art-simulate__explore-our-tools-2" data-layer="explore-our-tools-2" data-figma-node="1000:5136">EXPLORE OUR TOOLS</p>
+        </div>
+        <div class="art-simulate__read-the-guidelines" data-layer="read-the-guidelines" data-figma-node="1000:5137">
+          <p class="art-simulate__read-the-guidelines-2" data-layer="read-the-guidelines-2" data-figma-node="1000:5138">READ THE GUIDELINES</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div></div></div>
+          </div>
+        </article>
+        <article class="feature-row" id="feature-collections" aria-labelledby="feature-title-collections">
+          <div class="feature-row__content">
+          <h3 class="feature-row__title" id="feature-title-collections"><span class="feature-row__num">03</span> <span class="feature-row__label">Collections</span></h3>
+          <div class="feature-row__copy">
+            <p>Shape your own content types: jobs, stories, events, people.<br aria-hidden="true" /> Edit them once, use them everywhere.</p>
+          </div>
+          <div class="feature-row__media"><div class="artwork artwork--collections" data-artwork="collections" aria-hidden="true"><div class="artwork__scene">
+<div class="art-collections__layer" data-layer="layer" data-figma-node="974:3196">
+  <div class="art-collections__job-openings" data-layer="job-openings" data-figma-node="974:3197">
+    <div class="art-collections__driver-badge" data-layer="driver-badge" data-figma-node="I974:3197;979:1462"></div>
+    <p class="art-collections__ef" data-layer="ef" data-figma-node="I974:3197;979:1463">Ef</p>
+    <p class="art-collections__job-openings-2" data-layer="job-openings-2" data-figma-node="I974:3197;979:1464">Job openings</p>
+    <p class="art-collections__eightfold-48-records" data-layer="eightfold-48-records" data-figma-node="I974:3197;979:1465">Eightfold · 48 records</p>
+    <div class="art-collections__status-background" data-layer="status-background" data-figma-node="I974:3197;979:1466"></div>
+    <div class="art-collections__status-dot" data-layer="status-dot" data-figma-node="I974:3197;979:1467">
+      <img class="art-collections__icon" data-layer="icon" alt="" src="assets/saas/layers/9827e.svg" draggable="false" />
+    </div>
+    <p class="art-collections__up-to-date" data-layer="up-to-date" data-figma-node="I974:3197;979:1468">Up to date</p>
+  </div>
+  <div class="art-collections__events" data-layer="events" data-figma-node="974:3198">
+    <div class="art-collections__driver-badge-2" data-layer="driver-badge-2" data-figma-node="I974:3198;979:1478"></div>
+    <p class="art-collections__layer-2" data-layer="layer-2" data-figma-node="I974:3198;979:1479">{ }</p>
+    <p class="art-collections__events-2" data-layer="events-2" data-figma-node="I974:3198;979:1480">Events</p>
+    <p class="art-collections__web-data-source-0-records" data-layer="web-data-source-0-records" data-figma-node="I974:3198;979:1481">Web data source · 0 records</p>
+    <div class="art-collections__status-background-2" data-layer="status-background-2" data-figma-node="I974:3198;979:1482"></div>
+    <div class="art-collections__status-dot-2" data-layer="status-dot-2" data-figma-node="I974:3198;979:1483">
+      <img class="art-collections__icon-2" data-layer="icon-2" alt="" src="assets/saas/layers/6052f.svg" draggable="false" />
+    </div>
+    <p class="art-collections__failing" data-layer="failing" data-figma-node="I974:3198;979:1484">Failing</p>
+  </div>
+  <div class="art-collections__products" data-layer="products" data-figma-node="974:3199">
+    <div class="art-collections__driver-badge-3" data-layer="driver-badge-3" data-figma-node="I974:3199;979:1470"></div>
+    <p class="art-collections__layer-3" data-layer="layer-3" data-figma-node="I974:3199;979:1471">{ }</p>
+    <p class="art-collections__products-2" data-layer="products-2" data-figma-node="I974:3199;979:1472">Products</p>
+    <p class="art-collections__web-data-source-312-records" data-layer="web-data-source-312-records" data-figma-node="I974:3199;979:1473">Web data source · 312 records</p>
+    <div class="art-collections__status-background-3" data-layer="status-background-3" data-figma-node="I974:3199;979:1474"></div>
+    <div class="art-collections__status-dot-3" data-layer="status-dot-3" data-figma-node="I974:3199;979:1475">
+      <img class="art-collections__icon-3" data-layer="icon-3" alt="" src="assets/saas/layers/40413.svg" draggable="false" />
+    </div>
+    <p class="art-collections__syncing" data-layer="syncing" data-figma-node="I974:3199;979:1476">Syncing</p>
+  </div>
+</div>
+</div></div></div>
+          </div>
+        </article>
+        <article class="feature-row" id="feature-forms" aria-labelledby="feature-title-forms">
+          <div class="feature-row__content">
+          <h3 class="feature-row__title" id="feature-title-forms"><span class="feature-row__num">04</span> <span class="feature-row__label">Forms</span></h3>
+          <div class="feature-row__copy">
+            <p>Add forms to any page and keep<br aria-hidden="true" /> every response in one place.</p>
+          </div>
+          <div class="feature-row__media"><div class="artwork artwork--forms" data-artwork="forms" aria-hidden="true"><div class="artwork__scene">
+<div class="art-forms__layer" data-layer="layer" data-figma-node="993:3471">
+  <div class="art-forms__form-stack" data-layer="form-stack" data-figma-node="993:4550">
+    <div class="art-forms__submission" data-layer="submission" data-figma-node="993:3437">
+      <div class="art-forms__submission-heading" data-layer="submission-heading" data-figma-node="993:3438">
+        <p class="art-forms__newsletter" data-layer="newsletter" data-figma-node="993:3439">Newsletter</p>
+        <div class="art-forms__unread-status" data-layer="unread-status" data-figma-node="993:3440">
+          <div class="art-forms__status-dot" data-layer="status-dot" data-figma-node="993:3441">
+            <img class="art-forms__icon" data-layer="icon" alt="" src="assets/saas/layers/9916d.svg" draggable="false" />
+          </div>
+          <p class="art-forms__unread" data-layer="unread" data-figma-node="993:3442">Unread</p>
+        </div>
+        <p class="art-forms__tuesday-november-24-2026-at-5-16-pm" data-layer="tuesday-november-24-2026-at-5-16-pm" data-figma-node="993:3443">Tuesday, November 24, 2026 at 5:16 PM</p>
+        <div class="art-forms__close-dialog" data-layer="close-dialog" data-figma-node="993:3444">
+          <img class="art-forms__icon-2" data-layer="icon-2" alt="" src="assets/saas/layers/c7d0e.svg" draggable="false" />
+        </div>
+      </div>
+      <div class="art-forms__submitted-answers" data-layer="submitted-answers" data-figma-node="993:3446">
+        <p class="art-forms__email" data-layer="email" data-figma-node="993:3447">Email</p>
+        <p class="art-forms__liam-brightlabs-com" data-layer="liam-brightlabs-com" data-figma-node="993:3448">liam@brightlabs.com</p>
+        <p class="art-forms__i-agree-to-receive-emails" data-layer="i-agree-to-receive-emails" data-figma-node="993:3449">I agree to receive emails</p>
+        <p class="art-forms__yes" data-layer="yes" data-figma-node="993:3450">Yes</p>
+      </div>
+      <div class="art-forms__submission-context" data-layer="submission-context" data-figma-node="993:3451">
+        <div class="art-forms__context-divider" data-layer="context-divider" data-figma-node="993:3452"></div>
+        <p class="art-forms__page" data-layer="page" data-figma-node="993:3453">Page</p>
+        <p class="art-forms__persona" data-layer="persona" data-figma-node="993:3454">Persona</p>
+        <p class="art-forms__group" data-layer="group" data-figma-node="993:3455">Group</p>
+        <p class="art-forms__layer-2" data-layer="layer-2" data-figma-node="993:3456">/</p>
+        <p class="art-forms__builder" data-layer="builder" data-figma-node="993:3457">Builder</p>
+        <p class="art-forms__personalized-group" data-layer="personalized-group" data-figma-node="993:3458">Personalized group</p>
+      </div>
+      <p class="art-forms__submissions-are-kept-permanently-archived-entries-can-be-res" data-layer="submissions-are-kept-permanently-archived-entries-can-be-res" data-figma-node="993:3459">Submissions are kept permanently. Archived entries can be restored from the Archived view.</p>
+      <div class="art-forms__submission-actions" data-layer="submission-actions" data-figma-node="993:3460">
+        <div class="art-forms__footer-divider" data-layer="footer-divider" data-figma-node="993:3461"></div>
+        <div class="art-forms__archive-submission" data-layer="archive-submission" data-figma-node="993:3462">
+          <div class="art-forms__archive-icon" data-layer="archive-icon" data-figma-node="993:3463">
+            <img class="art-forms__icon-3" data-layer="icon-3" alt="" src="assets/saas/layers/b313d.svg" draggable="false" />
+          </div>
+          <p class="art-forms__archive-submission-2" data-layer="archive-submission-2" data-figma-node="993:3465">Archive submission</p>
+        </div>
+        <div class="art-forms__close" data-layer="close" data-figma-node="993:3466">
+          <p class="art-forms__close-2" data-layer="close-2" data-figma-node="993:3467">Close</p>
+        </div>
+        <div class="art-forms__mark-read" data-layer="mark-read" data-figma-node="993:3468">
+          <p class="art-forms__mark-read-2" data-layer="mark-read-2" data-figma-node="993:3469">Mark read</p>
+        </div>
+      </div>
+    </div>
+    <div class="art-forms__export-csv" data-layer="export-csv" data-figma-node="993:3472">
+      <p class="art-forms__export-csv-2" data-layer="export-csv-2" data-figma-node="993:3473">Export CSV</p>
+    </div>
+    <div class="art-forms__add-form" data-layer="add-form" data-figma-node="993:3474">
+      <div class="art-forms__layer-3" data-layer="layer-3" data-figma-node="993:3479">
+        <div class="art-forms__add-icon" data-layer="add-icon" data-figma-node="993:3475">
+          <img class="art-forms__icon-4" data-layer="icon-4" alt="" src="assets/saas/layers/a2de0.svg" draggable="false" />
+        </div>
+        <p class="art-forms__add-form-2" data-layer="add-form-2" data-figma-node="993:3477">Add form</p>
+      </div>
+    </div>
+  </div>
+</div>
+</div></div></div>
+          </div>
+        </article>
+        <article class="feature-row" id="feature-analytics" aria-labelledby="feature-title-analytics">
+          <div class="feature-row__content">
+          <h3 class="feature-row__title" id="feature-title-analytics"><span class="feature-row__num">05</span> <span class="feature-row__label">Analytics</span></h3>
+          <div class="feature-row__copy">
+            <p>See how each page and audience<br aria-hidden="true" /> performs, and what to improve next.</p>
+          </div>
+          <div class="feature-row__media"><div class="artwork artwork--analytics" data-artwork="analytics" aria-hidden="true"><div class="artwork__scene">
+<div class="art-analytics__layer" data-layer="layer" data-figma-node="993:4722">
+  <div class="art-analytics__visits" data-layer="visits" data-figma-node="993:3480">
+    <p class="art-analytics__visits-2" data-layer="visits-2" data-figma-node="993:3481">Visits</p>
+    <p class="art-analytics__267" data-layer="267" data-figma-node="993:3482">267</p>
+    <p class="art-analytics__16-vs-the-7-days-before" data-layer="16-vs-the-7-days-before" data-figma-node="993:3483">−16% vs. the 7 days before</p>
+    <div class="art-analytics__visits-per-day" data-layer="visits-per-day" data-figma-node="993:3484">
+      <div class="art-analytics__day-1" data-layer="day-1" data-figma-node="993:3485">
+        <div class="art-analytics__stroke" data-layer="stroke" data-figma-node="993:3486"></div>
+        <div class="art-analytics__stroke-2" data-layer="stroke-2" data-figma-node="993:3487"></div>
+        <div class="art-analytics__stroke-3" data-layer="stroke-3" data-figma-node="993:3488"></div>
+        <div class="art-analytics__stroke-4" data-layer="stroke-4" data-figma-node="993:3489"></div>
+        <div class="art-analytics__stroke-5" data-layer="stroke-5" data-figma-node="993:3490"></div>
+        <div class="art-analytics__stroke-6" data-layer="stroke-6" data-figma-node="993:3491"></div>
+        <div class="art-analytics__stroke-7" data-layer="stroke-7" data-figma-node="993:3492"></div>
+        <div class="art-analytics__stroke-8" data-layer="stroke-8" data-figma-node="993:3493"></div>
+        <div class="art-analytics__stroke-9" data-layer="stroke-9" data-figma-node="993:3494"></div>
+        <div class="art-analytics__stroke-10" data-layer="stroke-10" data-figma-node="993:3495"></div>
+        <div class="art-analytics__stroke-11" data-layer="stroke-11" data-figma-node="993:3496"></div>
+      </div>
+      <div class="art-analytics__day-2" data-layer="day-2" data-figma-node="993:3497">
+        <div class="art-analytics__stroke-12" data-layer="stroke-12" data-figma-node="993:3498"></div>
+        <div class="art-analytics__stroke-13" data-layer="stroke-13" data-figma-node="993:3499"></div>
+        <div class="art-analytics__stroke-14" data-layer="stroke-14" data-figma-node="993:3500"></div>
+        <div class="art-analytics__stroke-15" data-layer="stroke-15" data-figma-node="993:3501"></div>
+        <div class="art-analytics__stroke-16" data-layer="stroke-16" data-figma-node="993:3502"></div>
+        <div class="art-analytics__stroke-17" data-layer="stroke-17" data-figma-node="993:3503"></div>
+        <div class="art-analytics__stroke-18" data-layer="stroke-18" data-figma-node="993:3504"></div>
+        <div class="art-analytics__stroke-19" data-layer="stroke-19" data-figma-node="993:3505"></div>
+        <div class="art-analytics__stroke-20" data-layer="stroke-20" data-figma-node="993:3506"></div>
+        <div class="art-analytics__stroke-21" data-layer="stroke-21" data-figma-node="993:3507"></div>
+        <div class="art-analytics__stroke-22" data-layer="stroke-22" data-figma-node="993:3508"></div>
+      </div>
+      <div class="art-analytics__day-3" data-layer="day-3" data-figma-node="993:3509">
+        <div class="art-analytics__stroke-23" data-layer="stroke-23" data-figma-node="993:3510"></div>
+        <div class="art-analytics__stroke-24" data-layer="stroke-24" data-figma-node="993:3511"></div>
+        <div class="art-analytics__stroke-25" data-layer="stroke-25" data-figma-node="993:3512"></div>
+        <div class="art-analytics__stroke-26" data-layer="stroke-26" data-figma-node="993:3513"></div>
+        <div class="art-analytics__stroke-27" data-layer="stroke-27" data-figma-node="993:3514"></div>
+        <div class="art-analytics__stroke-28" data-layer="stroke-28" data-figma-node="993:3515"></div>
+        <div class="art-analytics__stroke-29" data-layer="stroke-29" data-figma-node="993:3516"></div>
+        <div class="art-analytics__stroke-30" data-layer="stroke-30" data-figma-node="993:3517"></div>
+        <div class="art-analytics__stroke-31" data-layer="stroke-31" data-figma-node="993:3518"></div>
+        <div class="art-analytics__stroke-32" data-layer="stroke-32" data-figma-node="993:3519"></div>
+        <div class="art-analytics__stroke-33" data-layer="stroke-33" data-figma-node="993:3520"></div>
+        <div class="art-analytics__stroke-34" data-layer="stroke-34" data-figma-node="993:3521"></div>
+      </div>
+      <div class="art-analytics__day-4" data-layer="day-4" data-figma-node="993:3522">
+        <div class="art-analytics__stroke-35" data-layer="stroke-35" data-figma-node="993:3523"></div>
+        <div class="art-analytics__stroke-36" data-layer="stroke-36" data-figma-node="993:3524"></div>
+        <div class="art-analytics__stroke-37" data-layer="stroke-37" data-figma-node="993:3525"></div>
+        <div class="art-analytics__stroke-38" data-layer="stroke-38" data-figma-node="993:3526"></div>
+        <div class="art-analytics__stroke-39" data-layer="stroke-39" data-figma-node="993:3527"></div>
+        <div class="art-analytics__stroke-40" data-layer="stroke-40" data-figma-node="993:3528"></div>
+        <div class="art-analytics__stroke-41" data-layer="stroke-41" data-figma-node="993:3529"></div>
+        <div class="art-analytics__stroke-42" data-layer="stroke-42" data-figma-node="993:3530"></div>
+        <div class="art-analytics__stroke-43" data-layer="stroke-43" data-figma-node="993:3531"></div>
+        <div class="art-analytics__stroke-44" data-layer="stroke-44" data-figma-node="993:3532"></div>
+        <div class="art-analytics__stroke-45" data-layer="stroke-45" data-figma-node="993:3533"></div>
+        <div class="art-analytics__stroke-46" data-layer="stroke-46" data-figma-node="993:3534"></div>
+        <div class="art-analytics__stroke-47" data-layer="stroke-47" data-figma-node="993:3535"></div>
+      </div>
+      <div class="art-analytics__day-5" data-layer="day-5" data-figma-node="993:3536">
+        <div class="art-analytics__stroke-48" data-layer="stroke-48" data-figma-node="993:3537"></div>
+        <div class="art-analytics__stroke-49" data-layer="stroke-49" data-figma-node="993:3538"></div>
+        <div class="art-analytics__stroke-50" data-layer="stroke-50" data-figma-node="993:3539"></div>
+        <div class="art-analytics__stroke-51" data-layer="stroke-51" data-figma-node="993:3540"></div>
+        <div class="art-analytics__stroke-52" data-layer="stroke-52" data-figma-node="993:3541"></div>
+        <div class="art-analytics__stroke-53" data-layer="stroke-53" data-figma-node="993:3542"></div>
+        <div class="art-analytics__stroke-54" data-layer="stroke-54" data-figma-node="993:3543"></div>
+        <div class="art-analytics__stroke-55" data-layer="stroke-55" data-figma-node="993:3544"></div>
+        <div class="art-analytics__stroke-56" data-layer="stroke-56" data-figma-node="993:3545"></div>
+      </div>
+      <div class="art-analytics__day-6" data-layer="day-6" data-figma-node="993:3546">
+        <div class="art-analytics__stroke-57" data-layer="stroke-57" data-figma-node="993:3547"></div>
+        <div class="art-analytics__stroke-58" data-layer="stroke-58" data-figma-node="993:3548"></div>
+        <div class="art-analytics__stroke-59" data-layer="stroke-59" data-figma-node="993:3549"></div>
+        <div class="art-analytics__stroke-60" data-layer="stroke-60" data-figma-node="993:3550"></div>
+        <div class="art-analytics__stroke-61" data-layer="stroke-61" data-figma-node="993:3551"></div>
+        <div class="art-analytics__stroke-62" data-layer="stroke-62" data-figma-node="993:3552"></div>
+        <div class="art-analytics__stroke-63" data-layer="stroke-63" data-figma-node="993:3553"></div>
+        <div class="art-analytics__stroke-64" data-layer="stroke-64" data-figma-node="993:3554"></div>
+        <div class="art-analytics__stroke-65" data-layer="stroke-65" data-figma-node="993:3555"></div>
+      </div>
+      <div class="art-analytics__day-7" data-layer="day-7" data-figma-node="993:3556">
+        <div class="art-analytics__stroke-66" data-layer="stroke-66" data-figma-node="993:3557"></div>
+        <div class="art-analytics__stroke-67" data-layer="stroke-67" data-figma-node="993:3558"></div>
+        <div class="art-analytics__stroke-68" data-layer="stroke-68" data-figma-node="993:3559"></div>
+        <div class="art-analytics__stroke-69" data-layer="stroke-69" data-figma-node="993:3560"></div>
+        <div class="art-analytics__stroke-70" data-layer="stroke-70" data-figma-node="993:3561"></div>
+        <div class="art-analytics__stroke-71" data-layer="stroke-71" data-figma-node="993:3562"></div>
+        <div class="art-analytics__stroke-72" data-layer="stroke-72" data-figma-node="993:3563"></div>
+        <div class="art-analytics__stroke-73" data-layer="stroke-73" data-figma-node="993:3564"></div>
+        <div class="art-analytics__stroke-74" data-layer="stroke-74" data-figma-node="993:3565"></div>
+        <div class="art-analytics__stroke-75" data-layer="stroke-75" data-figma-node="993:3566"></div>
+      </div>
+      <div class="art-analytics__day-8" data-layer="day-8" data-figma-node="993:3567">
+        <div class="art-analytics__stroke-76" data-layer="stroke-76" data-figma-node="993:3568"></div>
+        <div class="art-analytics__stroke-77" data-layer="stroke-77" data-figma-node="993:3569"></div>
+        <div class="art-analytics__stroke-78" data-layer="stroke-78" data-figma-node="993:3570"></div>
+        <div class="art-analytics__stroke-79" data-layer="stroke-79" data-figma-node="993:3571"></div>
+        <div class="art-analytics__stroke-80" data-layer="stroke-80" data-figma-node="993:3572"></div>
+        <div class="art-analytics__stroke-81" data-layer="stroke-81" data-figma-node="993:3573"></div>
+        <div class="art-analytics__stroke-82" data-layer="stroke-82" data-figma-node="993:3574"></div>
+      </div>
+      <div class="art-analytics__day-9" data-layer="day-9" data-figma-node="993:3575">
+        <div class="art-analytics__stroke-83" data-layer="stroke-83" data-figma-node="993:3576"></div>
+        <div class="art-analytics__stroke-84" data-layer="stroke-84" data-figma-node="993:3577"></div>
+        <div class="art-analytics__stroke-85" data-layer="stroke-85" data-figma-node="993:3578"></div>
+        <div class="art-analytics__stroke-86" data-layer="stroke-86" data-figma-node="993:3579"></div>
+        <div class="art-analytics__stroke-87" data-layer="stroke-87" data-figma-node="993:3580"></div>
+      </div>
+      <div class="art-analytics__day-10" data-layer="day-10" data-figma-node="993:3581">
+        <div class="art-analytics__stroke-88" data-layer="stroke-88" data-figma-node="993:3582"></div>
+        <div class="art-analytics__stroke-89" data-layer="stroke-89" data-figma-node="993:3583"></div>
+        <div class="art-analytics__stroke-90" data-layer="stroke-90" data-figma-node="993:3584"></div>
+        <div class="art-analytics__stroke-91" data-layer="stroke-91" data-figma-node="993:3585"></div>
+        <div class="art-analytics__stroke-92" data-layer="stroke-92" data-figma-node="993:3586"></div>
+        <div class="art-analytics__stroke-93" data-layer="stroke-93" data-figma-node="993:3587"></div>
+        <div class="art-analytics__stroke-94" data-layer="stroke-94" data-figma-node="993:3588"></div>
+        <div class="art-analytics__stroke-95" data-layer="stroke-95" data-figma-node="993:3589"></div>
+      </div>
+    </div>
+  </div>
+  <div class="art-analytics__main-goal" data-layer="main-goal" data-figma-node="972:2952">
+    <div class="art-analytics__label-and-help" data-layer="label-and-help" data-figma-node="I972:2952;938:625">
+      <p class="art-analytics__main-goal-2" data-layer="main-goal-2" data-figma-node="I972:2952;938:626">Main goal</p>
+      <p class="art-analytics__layer-2" data-layer="layer-2" data-figma-node="I972:2952;938:627">?</p>
+    </div>
+    <p class="art-analytics__37" data-layer="37" data-figma-node="I972:2952;938:628">+37%</p>
+    <p class="art-analytics__6-6-4-8" data-layer="6-6-4-8" data-figma-node="I972:2952;938:629">6.6% · 4.8%</p>
+    <div class="art-analytics__action" data-layer="action" data-figma-node="I972:2952;938:630">
+      <p class="art-analytics__see-goals" data-layer="see-goals" data-figma-node="I972:2952;938:631">See goals</p>
+    </div>
+  </div>
+  <div class="art-analytics__rewrite-idea" data-layer="rewrite-idea" data-figma-node="972:2970">
+    <div class="art-analytics__label-and-help-2" data-layer="label-and-help-2" data-figma-node="I972:2970;938:625">
+      <p class="art-analytics__rewrite-the-hero-for-a-first-visit" data-layer="rewrite-the-hero-for-a-first-visit" data-figma-node="I972:2970;938:626">Rewrite the hero for a first visit</p>
+    </div>
+    <p class="art-analytics__idea" data-layer="idea" data-figma-node="I972:2970;938:628">Idea</p>
+    <p class="art-analytics__builder" data-layer="builder" data-figma-node="I972:2970;938:629">Builder</p>
+    <div class="art-analytics__action-2" data-layer="action-2" data-figma-node="I972:2970;938:630">
+      <p class="art-analytics__open" data-layer="open" data-figma-node="I972:2970;938:631">Open</p>
+    </div>
+  </div>
+  <div class="art-analytics__layer-3" data-layer="layer-3" data-figma-node="972:2993">
+    <div class="art-analytics__overview" data-layer="overview" data-figma-node="972:2995">
+      <div class="art-analytics__selected-background" data-layer="selected-background" data-figma-node="972:2996"></div>
+      <p class="art-analytics__overview-2" data-layer="overview-2" data-figma-node="972:2997">Overview</p>
+    </div>
+    <div class="art-analytics__personas" data-layer="personas" data-figma-node="972:3003">
+      <p class="art-analytics__personas-2" data-layer="personas-2" data-figma-node="972:3006">Personas</p>
+    </div>
+  </div>
+</div>
+</div></div></div>
+          </div>
+        </article>
+        <article class="feature-row" id="feature-profiles" aria-labelledby="feature-title-profiles">
+          <div class="feature-row__content">
+          <h3 class="feature-row__title" id="feature-title-profiles"><span class="feature-row__num">06</span> <span class="feature-row__label">User profiles</span></h3>
+          <div class="feature-row__copy">
+            <p>Understand who is visiting and give each profile content that fits.</p>
+          </div>
+          <div class="feature-row__media"><div class="artwork artwork--profiles" data-artwork="profiles" aria-hidden="true"><div class="artwork__scene">
+<div class="art-profiles__layer" data-layer="layer" data-figma-node="1007:5440">
+  <div class="art-profiles__editing-canvas" data-layer="editing-canvas" data-figma-node="1007:5441">
+    <div class="art-profiles__page-width-and-audience-toolbar" data-layer="page-width-and-audience-toolbar" data-figma-node="1007:5442">
+      <div class="art-profiles__divider" data-layer="divider" data-figma-node="1007:5443"></div>
+      <div class="art-profiles__page-selector" data-layer="page-selector" data-figma-node="1007:5444"></div>
+      <div class="art-profiles__width-selector" data-layer="width-selector" data-figma-node="1007:5445"></div>
+      <div class="art-profiles__desktop-selected" data-layer="desktop-selected" data-figma-node="1007:5446"></div>
+      <div class="art-profiles__audience-selector" data-layer="audience-selector" data-figma-node="1007:5447"></div>
+      <p class="art-profiles__home" data-layer="home" data-figma-node="1007:5448">Home</p>
+      <p class="art-profiles__everyone" data-layer="everyone" data-figma-node="1007:5449">Everyone</p>
+      <div class="art-profiles__home-2" data-layer="home-2" data-figma-node="1007:5450">
+        <img class="art-profiles__icon" data-layer="icon" alt="" src="assets/saas/layers/162fc.svg" draggable="false" />
+      </div>
+      <div class="art-profiles__page-selector-chevron" data-layer="page-selector-chevron" data-figma-node="1007:5452">
+        <img class="art-profiles__icon-2" data-layer="icon-2" alt="" src="assets/saas/layers/adf78.svg" draggable="false" />
+      </div>
+      <div class="art-profiles__desktop" data-layer="desktop" data-figma-node="1007:5454">
+        <img class="art-profiles__icon-3" data-layer="icon-3" alt="" src="assets/saas/layers/82c55.svg" draggable="false" />
+      </div>
+      <div class="art-profiles__tablet" data-layer="tablet" data-figma-node="1007:5456">
+        <img class="art-profiles__icon-4" data-layer="icon-4" alt="" src="assets/saas/layers/78355.svg" draggable="false" />
+      </div>
+      <div class="art-profiles__phone" data-layer="phone" data-figma-node="1007:5458">
+        <img class="art-profiles__icon-5" data-layer="icon-5" alt="" src="assets/saas/layers/1ea0a.svg" draggable="false" />
+      </div>
+      <div class="art-profiles__audience" data-layer="audience" data-figma-node="1007:5460">
+        <img class="art-profiles__icon-6" data-layer="icon-6" alt="" src="assets/saas/layers/87b94.svg" draggable="false" />
+      </div>
+      <div class="art-profiles__audience-selector-chevron" data-layer="audience-selector-chevron" data-figma-node="1007:5462">
+        <img class="art-profiles__icon-7" data-layer="icon-7" alt="" src="assets/saas/layers/f474c.svg" draggable="false" />
+      </div>
+    </div>
+    <div class="art-profiles__horizon-university-hero" data-layer="horizon-university-hero" data-figma-node="1007:5464">
+      <div class="art-profiles__horizon-photograph-everyone" data-layer="horizon-photograph-everyone" data-figma-node="1007:5465">
+        <img class="art-profiles__icon-8" data-layer="icon-8" alt="" src="assets/saas/layers/a40b0.png" draggable="false" />
+      </div>
+      <div class="art-profiles__photo-contrast-gradient" data-layer="photo-contrast-gradient" data-figma-node="1007:5466"></div>
+      <div class="art-profiles__horizon-site-navigation" data-layer="horizon-site-navigation" data-figma-node="1007:5467">
+        <div class="art-profiles__horizon-university-logo" data-layer="horizon-university-logo" data-figma-node="1007:5468">
+          <div class="art-profiles__horizon-university-logo-artwork" data-layer="horizon-university-logo-artwork" data-figma-node="1007:5469">
+            <img class="art-profiles__icon-9" data-layer="icon-9" alt="" src="assets/saas/layers/1fcfa.png" draggable="false" />
+          </div>
+        </div>
+        <div class="art-profiles__layer-2" data-layer="layer-2" data-figma-node="1007:5470">
+          <p class="art-profiles__degrees" data-layer="degrees" data-figma-node="1007:5471">DEGREES</p>
+          <p class="art-profiles__courses" data-layer="courses" data-figma-node="1007:5472">COURSES</p>
+          <p class="art-profiles__internships" data-layer="internships" data-figma-node="1007:5473">INTERNSHIPS</p>
+        </div>
+        <div class="art-profiles__explore-degrees-navigation" data-layer="explore-degrees-navigation" data-figma-node="1007:5474">
+          <div class="art-profiles__accent-fill" data-layer="accent-fill" data-figma-node="1007:5475"></div>
+          <p class="art-profiles__explore-degrees" data-layer="explore-degrees" data-figma-node="1007:5476">EXPLORE DEGREES</p>
+        </div>
+      </div>
+      <div class="art-profiles__hero-content-everyone" data-layer="hero-content-everyone" data-figma-node="1007:5478">
+        <div class="art-profiles__layer-3" data-layer="layer-3" data-figma-node="1007:5479">
+          <p class="art-profiles__make-a-future-out" data-layer="make-a-future-out">Make a future out</p>
+          <p class="art-profiles__of-what-you-love" data-layer="of-what-you-love">of what you love</p>
+        </div>
+        <div class="art-profiles__layer-4" data-layer="layer-4" data-figma-node="1007:5480">
+          <p class="art-profiles__explore-degrees-that-turn-your-interests" data-layer="explore-degrees-that-turn-your-interests">Explore degrees that turn your interests</p>
+          <p class="art-profiles__into-real-possibilities" data-layer="into-real-possibilities">into real possibilities.</p>
+        </div>
+        <div class="art-profiles__hero-call-to-action" data-layer="hero-call-to-action" data-figma-node="1007:5481">
+          <div class="art-profiles__accent-fill-2" data-layer="accent-fill-2" data-figma-node="I1007:5481;944:720"></div>
+          <p class="art-profiles__explore-degrees-2" data-layer="explore-degrees-2" data-figma-node="I1007:5481;944:721">EXPLORE DEGREES</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="art-profiles__audience-menu" data-layer="audience-menu" data-figma-node="1007:5482">
+    <div class="art-profiles__everyone-2" data-layer="everyone-2" data-figma-node="1007:5483">
+      <div class="art-profiles__selected-option-background" data-layer="selected-option-background" data-figma-node="I1007:5483;1008:1914"></div>
+      <div class="art-profiles__everyone-icon" data-layer="everyone-icon" data-figma-node="I1007:5483;1008:1915">
+        <img class="art-profiles__icon-10" data-layer="icon-10" alt="" src="assets/saas/layers/124a1.svg" draggable="false" />
+      </div>
+      <p class="art-profiles__everyone-3" data-layer="everyone-3" data-figma-node="I1007:5483;1008:1919">Everyone</p>
+      <div class="art-profiles__checkmark" data-layer="checkmark" data-figma-node="I1007:5483;1008:1920">
+        <img class="art-profiles__icon-11" data-layer="icon-11" alt="" src="assets/saas/layers/86db3.svg" draggable="false" />
+      </div>
+    </div>
+    <div class="art-profiles__current-student" data-layer="current-student" data-figma-node="1007:5484">
+      <div class="art-profiles__persona-icon" data-layer="persona-icon" data-figma-node="I1007:5484;1008:1917">
+        <img class="art-profiles__icon-12" data-layer="icon-12" alt="" src="assets/saas/layers/f3c92.svg" draggable="false" />
+      </div>
+      <p class="art-profiles__current-student-2" data-layer="current-student-2" data-figma-node="I1007:5484;1008:1919">Current student</p>
+    </div>
+    <div class="art-profiles__employer" data-layer="employer" data-figma-node="1007:5485">
+      <div class="art-profiles__persona-icon-2" data-layer="persona-icon-2" data-figma-node="I1007:5485;1008:1917">
+        <img class="art-profiles__icon-13" data-layer="icon-13" alt="" src="assets/saas/layers/f3c92.svg" draggable="false" />
+      </div>
+      <p class="art-profiles__employer-2" data-layer="employer-2" data-figma-node="I1007:5485;1008:1919">Employer</p>
+    </div>
+  </div>
+</div>
+</div></div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · FAQ -->
+  <section class="faq" id="faq" aria-labelledby="faq-title">
     <div class="faq__left">
-      <h2 class="display-80">A clear path<br />from here</h2>
-      <p class="label-supreme">Before you take<br />the next step</p>
+      <h2 class="display-80" id="faq-title">A clear path<br />from here</h2>
+      <p class="label-supreme">Before you take the next step</p>
     </div>
     <div class="faq__list">
       <details class="qa" open>
-        <summary><span class="qa__num">01</span><span class="qa__q">Do I Need A Developer To Update Content?</span><i class="qa__plus"></i></summary>
-        <p class="qa__a">A future teammate. A customer with a question. Someone ready for their next step. Give each audience a way forward that feels relevant to them.</p>
+        <summary><span class="qa__q">Do I need a developer to update content?</span><i class="qa__plus"></i></summary>
+        <p class="qa__a">No. Use the visual editor to update content directly on your site. Your team can manage everyday changes and publish without waiting on a developer.</p>
       </details>
       <details class="qa">
-        <summary><span class="qa__num">02</span><span class="qa__q">Do I Need A Developer To Update Content?</span><i class="qa__plus"></i></summary>
-        <p class="qa__a">A future teammate. A customer with a question. Someone ready for their next step. Give each audience a way forward that feels relevant to them.</p>
+        <summary><span class="qa__q">Can different audiences see different content?</span><i class="qa__plus"></i></summary>
+        <p class="qa__a">Yes. You can tailor content for different audiences within the same site, giving each audience a more relevant experience.</p>
       </details>
       <details class="qa">
-        <summary><span class="qa__num">03</span><span class="qa__q">Do I Need A Developer To Update Content?</span><i class="qa__plus"></i></summary>
-        <p class="qa__a">A future teammate. A customer with a question. Someone ready for their next step. Give each audience a way forward that feels relevant to them.</p>
+        <summary><span class="qa__q">Can my team approve changes before publishing?</span><i class="qa__plus"></i></summary>
+        <p class="qa__a">Yes. Your team can review changes and approve content before it goes live, keeping you in control from the first edit to the final approval.</p>
       </details>
       <details class="qa">
-        <summary><span class="qa__num">04</span><span class="qa__q">Do I Need A Developer To Update Content?</span><i class="qa__plus"></i></summary>
-        <p class="qa__a">A future teammate. A customer with a question. Someone ready for their next step. Give each audience a way forward that feels relevant to them.</p>
-      </details>
-      <details class="qa">
-        <summary><span class="qa__num">05</span><span class="qa__q">Do I Need A Developer To Update Content?</span><i class="qa__plus"></i></summary>
-        <p class="qa__a">A future teammate. A customer with a question. Someone ready for their next step. Give each audience a way forward that feels relevant to them.</p>
+        <summary><span class="qa__q">How does pricing work?</span><i class="qa__plus"></i></summary>
+        <p class="qa__a">The $1000 Starter pack includes free migration of one website and up to 3 team members. Enterprise offers custom pricing for multiple websites and up to 10 team members. We’ll agree on your subscription and migration scope together before getting started.</p>
       </details>
     </div>
   </section>
 
-  <!-- 7 · DEMO + FOOTER -->
+  <!-- 8 · DEMO + FOOTER -->
   <footer class="demo" id="demo">
     <div class="demo__top">
       <div class="demo__left">
-        <h2 class="demo__title">Book a demo</h2>
+        <h2 class="demo__title">Book a<br />demo</h2>
         <div class="demo__note">
-          <img src="assets/star-light.svg" alt="" width="40" height="40" />
-          <p>Tell us about your site, your team<br />and the people you want to reach.<br />We’ll take it from there.</p>
+          <p>Tell us about your site, your team<br /> and the people you want to reach.<br /> We’ll take it from there.</p>
         </div>
       </div>
       <form class="form" onsubmit="event.preventDefault()">
         <p class="form__title">Every site starts with a conversation.</p>
-        <label class="field"><i></i><input type="text" name="name" placeholder="Name" /></label>
-        <label class="field"><i></i><input type="email" name="email" placeholder="Work email" /></label>
-        <label class="field"><i></i><input type="url" name="website" placeholder="Company website" /></label>
-        <label class="field field--opt"><i></i><input type="text" name="message" placeholder="Message" /><small>(optional)</small></label>
+        <label class="field"><i></i><input type="text" name="name" placeholder="Name" aria-label="Name" autocomplete="name" /></label>
+        <label class="field"><i></i><input type="email" name="email" placeholder="Work email" aria-label="Work email" autocomplete="email" /></label>
+        <label class="field"><i></i><input type="url" name="website" placeholder="Company website" aria-label="Company website" autocomplete="url" /></label>
+        <label class="field field--opt"><i></i><input type="text" name="message" placeholder="Message" aria-label="Message (optional)" /><small>(optional)</small></label>
         <button type="submit" class="btn btn--dark">Get in touch</button>
       </form>
     </div>
@@ -186,7 +786,8 @@
     <div class="cols">
       <div class="col">
         <p class="col__label">Created with love at</p>
-        <a href="https://aerolab.co" class="col__aerolab"><img src="assets/aerolab.svg" alt="Aerolab" width="78" height="16" /></a>
+        <a href="https://aerolab.co" class="col__aerolab" aria-label="Aerolab"><img src="assets/saas/aerolab.svg" width="78.6312" height="16.0585" alt="" />
+        </a>
       </div>
       <div class="col">
         <p class="col__label">Contact</p>
@@ -195,7 +796,6 @@
       <div class="col">
         <p class="col__label">Product</p>
         <a href="#product">Explore the editor</a>
-        <a href="#migration">Free migration</a>
       </div>
     </div>
 
@@ -215,6 +815,8 @@
   </footer>
 
 
-  <script src="animations.js"></script>
+  <script src="features-scroll.js?v=6"></script>
+  <script src="animations-b.js?v=39"></script>
+  <script src="animations-artwork.js?v=14"></script>
 </body>
 </html>

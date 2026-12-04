@@ -10,19 +10,61 @@
   document.documentElement.classList.add('js');
   if (reduce) document.documentElement.classList.add('reduce');
 
-  /* ── 1. Títulos: partir en líneas con máscara ── */
-  $$('.display-166, .display-80, .demo__title').forEach(el => {
-    el.innerHTML = el.innerHTML
-      .split(/<br\s*\/?>/i)
-      .map((t, i) => `<span class="line"><span style="--i:${i}">${t.trim()}</span></span>`)
-      .join('');
-    el.setAttribute('data-reveal', '');
-  });
+  /* ── 1. Títulos: máscaras por línea en desktop; texto fluido en mobile ── */
+  const mobileTitles = matchMedia('(max-width: 599px)');
+  const titles = $$('.display-166, .display-80, .demo__title').map(el => ({
+    el,
+    lines: el.innerHTML.split(/<br\s*\/?>/i).map(line => line.trim())
+  }));
+  function wrapTitles() {
+    titles.forEach(({ el, lines }) => {
+      const parts = mobileTitles.matches ? [lines.join(' ')] : lines;
+      el.innerHTML = parts
+        .map((text, i) => `<span class="line"><span style="--i:${i}">${text}</span></span>`)
+        .join(' ');
+      el.setAttribute('data-reveal', '');
+    });
+  }
+  wrapTitles();
+  mobileTitles.addEventListener('change', wrapTitles);
 
   /* Hero: cada span absoluto se vuelve máscara */
   $$('.hero__title > span').forEach((el, i) => {
-    el.innerHTML = `<span class="rise" style="--i:${i}">${el.textContent}</span>`;
+    el.innerHTML = `<span class="rise" style="--i:${i}">${el.innerHTML}</span>`;
   });
+  /* en mobile la última parte del título son tres renglones: cada uno con su propia máscara */
+  const line2 = $('.hero__line2'), line2Html = line2.innerHTML;
+  function splitHeroLines() {
+    if (!mobileTitles.matches) { line2.innerHTML = line2Html; return; }
+    const words = line2.textContent.trim().split(/\s+/);
+    line2.innerHTML = words.map((w, k) => `<span class="hl"><span class="rise" style="--i:${2 + k}">${w}</span></span>`).join('');
+  }
+  splitHeroLines();
+  mobileTitles.addEventListener('change', splitHeroLines);
+  const nav = $('.nav'), menuToggle = $('.nav__toggle');
+  function setMenuOpen(open) {
+    if (open) {   // la X queda exactamente donde estaba la hamburguesa, aunque la página esté un poco scrolleada
+      const r = menuToggle.getBoundingClientRect();
+      nav.style.setProperty('--tg-top', r.top + 'px');
+      nav.style.setProperty('--tg-right', (document.documentElement.clientWidth - r.right) + 'px');
+    }
+    nav.classList.toggle('is-open', open);
+    document.documentElement.classList.toggle('menu-open', open);   // sin scroll detrás del menú
+    menuToggle.setAttribute('aria-expanded', String(open));
+    menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
+  menuToggle.addEventListener('click', () => setMenuOpen(menuToggle.getAttribute('aria-expanded') !== 'true'));
+  $$('.nav__links a').forEach(link => link.addEventListener('click', () => setMenuOpen(false)));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && nav.classList.contains('is-open')) {
+      setMenuOpen(false);
+      menuToggle.focus();
+    }
+  });
+  document.addEventListener('click', event => {
+    if (!nav.contains(event.target)) setMenuOpen(false);
+  });
+  mobileTitles.addEventListener('change', () => setMenuOpen(false));
   /* EVERY: letra por letra, de la primera a la última (fill the gap) */
   const every = $('.hero__every .rise');
   every.innerHTML = [...every.textContent].map((c, i) => `<span class="lt" style="--d:${i}">${c}</span>`).join('');
@@ -36,6 +78,37 @@
     l.offsetWidth;   // fija el estado cerrado antes de devolver la transición
     [l, r].forEach(el => el.style.removeProperty('transition'));
   }
+
+  /* Hover: los textos de links y botones se duplican para poder "rodar" (ver HOVERS en styles.css) */
+  $$('.nav__links a, .col a:not(.col__aerolab), .btn').forEach(el => {
+    const t = el.textContent.trim();
+    if (!t || el.children.length) return;
+    el.innerHTML = `<span class="roll" data-t="${t}"><span>${t}</span></span>`;
+  });
+
+  /* Menú mobile: cada renglón de cada link va en su propia máscara, así sube por separado.
+     Se mide dónde corta cada palabra y se arman los renglones; en desktop vuelve a la estructura del hover. */
+  const menuLinks = $$('.nav__links a');
+  menuLinks.forEach(a => (a.dataset.label = a.textContent.trim()));
+  function splitMenuLines() {
+    let n = 0;
+    menuLinks.forEach(a => {
+      const t = a.dataset.label;
+      if (!mobileTitles.matches) { a.innerHTML = `<span class="roll" data-t="${t}"><span>${t}</span></span>`; return; }
+      a.innerHTML = t.split(' ').map(w => `<span class="mw">${w}</span>`).join(' ');
+      const lines = [];
+      a.querySelectorAll('.mw').forEach(w => {
+        const last = lines[lines.length - 1];
+        if (last && Math.abs(last.top - w.offsetTop) < 2) last.words.push(w.textContent);
+        else lines.push({ top: w.offsetTop, words: [w.textContent] });
+      });
+      a.innerHTML = lines.map(l => `<span class="mline"><span style="--l:${n++}">${l.words.join(' ')}</span></span>`).join('');
+    });
+  }
+  document.fonts.ready.then(splitMenuLines);
+  mobileTitles.addEventListener('change', splitMenuLines);
+  let splitTimer;
+  addEventListener('resize', () => { clearTimeout(splitTimer); splitTimer = setTimeout(splitMenuLines, 150); });
 
   /* ── 2. Intro: palabras que se encienden con el scroll ── */
   const intro = $('.intro__text');
@@ -57,6 +130,7 @@
     const io = new IntersectionObserver(reveal, { rootMargin: '0px 0px -12% 0px' });
     const ioEdge = new IntersectionObserver(reveal, { rootMargin: '0px' });   // lo que vive pegado al fondo de la página
     $$('[data-reveal]').forEach(el => (el.matches('.demo__logo-mask') ? ioEdge : io).observe(el));
+    $$('.price-card').forEach(el => io.observe(el));
   }
 
   /* Hero arranca al cargar las fuentes */
@@ -110,7 +184,7 @@
       const r = steps.getBoundingClientRect();
       const pinTop = parseFloat(getComputedStyle(pin).top);
       const track = r.height - pin.offsetHeight;    // recorrido de scroll disponible
-      const p = (pinTop - r.top) / track;           // 0 → 1 mientras está fija (negativo antes)
+      const p = track > 1 ? (pinTop - r.top) / track : 1; // sin pista: las tarjetas quedan en el flujo
       // disparadores: al pasar cada umbral la card entra sola y completa (CSS); al volver a subir, sale
       const triggers = [-0.3, 0.2, 0.55];             // 01 al llegar, 02 y 03 mientras la zona está fija
       cards.forEach((c, i) => c.classList.toggle('is-in', p > triggers[i]));
@@ -131,6 +205,7 @@
       t.classList.remove('is-new');
       if (on && !was) { void t.offsetWidth; t.classList.add('is-new'); }   // el que recién se pinta: su texto sube
       t.setAttribute('aria-selected', i === n);
+      t.tabIndex = i === n ? 0 : -1;
     });
   }
   function productProgress() {
@@ -139,8 +214,12 @@
     return (pinTop - r.top) / (r.height - productPin.offsetHeight);       // 0 → 1 mientras está fijo
   }
   // mientras la página se desplaza sola después de un clic, manda el clic: el scroll no repinta los steps
-  let clickLock = false, lockTimer = 0;
-  function unlock() { clickLock = false; clearTimeout(lockTimer); }
+  let clickLock = false, lockTimer = 0, clickTarget = null;
+  function unlock() { clickLock = false; clickTarget = null; clearTimeout(lockTimer); }
+  addEventListener('scrollend', () => {
+    if (clickLock && Math.abs(scrollY - clickTarget) < 2) unlock();
+  });
+  ['wheel', 'touchstart'].forEach(event => addEventListener(event, unlock, { passive: true }));
   function stepFromScroll() {
     if (clickLock) return;
     if (product.offsetHeight <= productPin.offsetHeight + 1) return;          // sin pista (menos movimiento): manda el clic
@@ -156,11 +235,22 @@
     const target = scrollY + r.top - pinTop + track * (i * 0.33 + 0.16);
     if (track > 1) {
       clickLock = true;
+      clickTarget = target;
       clearTimeout(lockTimer);
-      addEventListener('scrollend', unlock, { once: true });
-      lockTimer = setTimeout(unlock, 1500);          // por si el navegador no avisa el fin del scroll
+      lockTimer = setTimeout(() => { unlock(); stepFromScroll(); }, 1500);
       scrollTo({ top: target, behavior: reduce ? 'auto' : 'smooth' });
     }
+  }));
+  ptabs.forEach((tab, index) => tab.addEventListener('keydown', event => {
+    let next;
+    if (event.key === 'ArrowRight' || (mobileTitles.matches && event.key === 'ArrowDown')) next = (index + 1) % ptabs.length;
+    else if (event.key === 'ArrowLeft' || (mobileTitles.matches && event.key === 'ArrowUp')) next = (index + ptabs.length - 1) % ptabs.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = ptabs.length - 1;
+    else return;
+    event.preventDefault();
+    ptabs[next].focus({ preventScroll: true });
+    ptabs[next].click();
   }));
 
 
@@ -206,15 +296,27 @@
   /* ── 5. FAQ: abrir/cerrar con altura suave, uno por vez ── */
   const items = $$('.qa');
   const DUR = reduce ? 0 : 420, EASE = 'cubic-bezier(.2,.7,.1,1)';
+  const faqAnimations = new WeakMap();
 
   function animateHeight(d, open) {
     const from = d.offsetHeight;
+    const previous = faqAnimations.get(d);
+    if (previous) {
+      previous.onfinish = null;
+      previous.cancel();
+    }
     if (open) d.open = true;
     d.classList.toggle('is-open', open);
     const to = open ? d.offsetHeight : closedHeight(d);
     const a = d.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: DUR, easing: EASE });
+    faqAnimations.set(d, a);
     d.style.overflow = 'hidden';
-    a.onfinish = () => { if (!open) d.open = false; d.style.overflow = ''; };
+    a.onfinish = () => {
+      if (faqAnimations.get(d) !== a) return;
+      if (!open) d.open = false;
+      d.style.overflow = '';
+      faqAnimations.delete(d);
+    };
   }
   function closedHeight(d) {
     const was = d.open, cls = d.classList.contains('is-open');
